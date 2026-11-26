@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IMG, NAV, NOTE, PAGES, REPO_URL, T, type Block as BlockT, type Lang, type Page } from "./content";
 import { LangCtx, PAGE_BY_ID, Photo, Rich, store, tr, useHashRoute, useLang } from "./lib";
-// The map pulls in MapLibre (~800 kB): load it only when the map page opens.
-const LeonidaMap = lazy(() => import("./map/LeonidaMap"));
+import MapPage from "./map/MapPage";
+import { CATS, MARKERS } from "./map/data";
 
 /* ---------------- header ---------------- */
 function SunLogo() {
@@ -100,9 +100,10 @@ function Navbox() {
   return (
     <div className="navbox">
       <div className="h">Grand Theft Auto VI</div>
-      {row(T("Protagonists", "Protagonistas"), ["lucia", "jason"])}
-      {row(T("Places", "Lugares"), ["leonida", "vice-city", "leonida-keys", "grassrivers", "port-gellhorn", "ambrosia", "mount-kalaga", "map"])}
-      {row(T("Game", "Jogo"), ["gameplay", "editions", "history", "characters"])}
+      {row(T("People", "Pessoas"), ["lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "cast"])}
+      {row(T("Places", "Lugares"), ["leonida", "counties", "vice-city", "leonida-keys", "grassrivers", "port-gellhorn", "ambrosia", "mount-kalaga", "map"])}
+      {row(T("Game", "Jogo"), ["gameplay", "music", "editions", "trailers", "reception", "history", "development", "faq"])}
+      {row(T("To do", "O que fazer"), ["missions", "side-missions", "random-events", "collectibles", "completion"])}
     </div>
   );
 }
@@ -143,6 +144,27 @@ function Block({ b }: { b: BlockT }) {
         </div>
       </div>
     ))}</div>
+  );
+  if (b.places) {
+    const here = MARKERS.filter((m) => m.r === b.places && m.cat !== "story");
+    const groups = CATS.map((c) => ({ c, list: here.filter((m) => m.cat === c.id) })).filter((g) => g.list.length > 0);
+    return (
+      <>
+        <div className="tw"><table className="wt">
+          <thead><tr><th>{lang === "pt" ? "Tipo" : "Type"}</th><th>{lang === "pt" ? "Lugares" : "Places"}</th></tr></thead>
+          <tbody>{groups.map(({ c, list }) => (
+            <tr key={c.id}><td className="num"><b>{tr(c.name, lang)}</b> ({list.length})</td><td>{list.map((m) => tr(m.t, lang)).join(", ")}</td></tr>
+          ))}</tbody>
+        </table></div>
+        <p><a href="#map" onClick={() => store.set("leonida-focus", b.places)}>{lang === "pt" ? "Ver esses lugares no mapa" : "See these places on the map"}</a></p>
+      </>
+    );
+  }
+  if (b.warn) return <div className="spoil"><b>Spoiler</b><span>{tr(b.warn, lang)}</span></div>;
+  if (b.qa) return (
+    <dl className="qa">{b.qa.map(([q, a], i) => (
+      <div key={i}><dt>{tr(q, lang)}</dt><dd><Rich s={a} /></dd></div>
+    ))}</dl>
   );
   return null;
 }
@@ -187,8 +209,8 @@ function MainPage() {
   const pt = lang === "pt";
   const facts: [ReturnType<typeof T> | string, string][] = [
     [T("Released", "Lançamento"), "19/11/2026"], ["Metacritic", "99"],
-    [T("Standard", "Padrão"), "US$ 80"], ["Ultimate", "US$ 100"],
-    [T("Protagonists", "Protagonistas"), "2"], [T("Regions", "Regiões"), "6"],
+    [T("Day-one sales", "Vendas no dia 1"), "US$ 3,79 bi"], [T("Pre-launch copies", "Cópias na pré-venda"), "32,5 mi"],
+    [T("Radio stations", "Estações de rádio"), "24"], [T("Places on the map", "Lugares no mapa"), String(MARKERS.length)],
   ];
   const portal: [string, string][] = [
     ["characters", IMG.hero], ["map", IMG.mapThumb], ["vice-city", IMG["vice-city"]],
@@ -201,11 +223,15 @@ function MainPage() {
     T("...that the boxed copy holds only a download code, with no disc inside?", "...que a caixa física traz só um código de download, sem disco dentro?"),
     T("...that Leonida is the series' take on Florida, the way San Andreas stood in for California?", "...que Leonida é a versão da série para a Flórida, assim como San Andreas era a Califórnia?"),
   ];
+  dyk.push(
+    T("...that the wanted level goes back to six stars?", "...que o nível de procurado voltou a ter seis estrelas?"),
+    T("...that the radio also plays on foot, through earbuds paired with the phone?", "...que o rádio também toca a pé, por fones pareados com o celular?"),
+  );
   const news: [string, ReturnType<typeof T>][] = [
+    ["20/11/2026", T("Take-Two estimates US$ 3.79 billion in day-one retail sales.", "A Take-Two estima US$ 3,79 bilhões em vendas no varejo no primeiro dia.")],
     ["19/11/2026", T("Worldwide launch, rolling out at midnight local time.", "Lançamento mundial, liberado à meia-noite no horário local.")],
     ["18/11/2026", T("Reviews go live: 99 on Metacritic, tying the all-time record.", "Saem as análises: 99 no Metacritic, empate com o recorde histórico.")],
-    ["06/11/2025", T("Second delay announced, from 26 May to 19 November 2026.", "Segundo adiamento anunciado, de 26 de maio para 19 de novembro de 2026.")],
-    ["06/05/2025", T("Trailer 2 introduces the supporting cast.", "O Trailer 2 apresenta o elenco de apoio.")],
+    ["15/10/2026", T("Launch trailer released.", "Sai o trailer de lançamento.")],
   ];
   return (
     <section>
@@ -226,8 +252,8 @@ function MainPage() {
             ? "Lançado em 19 de novembro de 2026 para PlayStation 5 e Xbox Series X|S, o jogo chegou com nota 99 no Metacritic, empatando com a maior nota da história do site."
             : "Released on 19 November 2026 for PlayStation 5 and Xbox Series X|S, the game reached a Metascore of 99 at launch, tying the highest score on record."}</p>
           <p><b>{pt ? "Política de spoiler:" : "Spoiler policy:"}</b> {pt
-            ? "as páginas de história trazem só o que a Rockstar mostrou antes do lançamento."
-            : "story pages cover only what Rockstar showed before launch."}</p>
+            ? "personagens e lugares trazem só o que a Rockstar mostrou antes do lançamento. As páginas de missões listam nomes, com aviso, e não contam o enredo."
+            : "characters and places cover only what Rockstar showed before launch. Mission pages list names, with a warning, and do not tell the plot."}</p>
         </div>
         <div className="facts">{facts.map(([k, v], i) => (
           <div className="fact" key={i}><small>{tr(k, lang)}</small><b className="num">{v}</b></div>
@@ -265,9 +291,7 @@ export default function App() {
       <div className="wrap">
         <Header setLang={setLang} />
         {page.kind === "map" ? (
-          <Suspense fallback={<div className="map-wait">{lang === "pt" ? "Abrindo o mapa..." : "Opening the map..."}</div>}>
-            <LeonidaMap setLang={setLang} />
-          </Suspense>
+          <MapPage setLang={setLang} />
         ) : (
           <div className="cols">
             <Sidebar route={route} />

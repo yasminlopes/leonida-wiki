@@ -7,7 +7,7 @@ Fan-made **Grand Theft Auto VI** wiki in Portuguese and English, with an interac
 ## O que tem
 
 - Páginas de personagens (Lucia, Jason e elenco de apoio), das 6 regiões de Leonida, jogabilidade, edições e histórico de lançamento
-- Mapa interativo em tela cheia (MapLibre) sobre o mapa oficial de Leonida, com 119 lugares em 7 categorias, busca, progresso de "encontrados", marcadores próprios e modo noite
+- Página de mapa com duas abas: o mapa do Map Genie, pela incorporação oficial que eles oferecem (iframe), e o mapa aberto do wiki (MapLibre) sobre o mapa oficial de Leonida, com 119 lugares em 7 categorias, busca, progresso de "encontrados", marcadores próprios e modo noite
 - Troca de idioma EN/PT, busca no wiki, tema claro e escuro
 
 ## Rodar
@@ -41,6 +41,7 @@ O projeto é open source e toda ajuda é bem-vinda: corrigir um texto, traduzir,
 
 - Projeto de fã, não oficial. Sem ligação nem aval da Rockstar Games ou da Take-Two Interactive.
 - Grand Theft Auto, Leonida e todas as artes, retratos e o mapa oficial pertencem à **Rockstar Games**. Nenhuma imagem da Rockstar está neste repositório: o app carrega as imagens do [gta.wiki](https://gta.wiki), que permite esse uso.
+- A aba "Map Genie" mostra o site [mapgenie.io](https://mapgenie.io/grand-theft-auto-6/maps/leonida) dentro de um iframe, pelo código de incorporação que eles publicam. O mapa, os ícones e os pontos de lá são do Map Genie e não estão neste repositório.
 - Nomes de lugares tirados do mapa oficial de Leonida e das categorias do [gta.wiki](https://gta.wiki) (CC BY-NC-SA 3.0).
 
 ## Licença

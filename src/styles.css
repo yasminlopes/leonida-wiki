@@ -166,7 +166,28 @@ table.wt{border-collapse:collapse; width:100%; min-width:520px; font-size:15px; 
 .foot .oss{background:var(--wood); border:3px solid var(--wood-dark); border-radius:6px; box-shadow:inset 0 0 0 2px var(--wood-light); padding:10px 14px; font-size:14px}
 .foot .oss a{display:inline-block; margin-top:2px; font-weight:800; color:var(--sun)}
 
-.map-wait{position:fixed; inset:0; display:grid; place-items:center; background:#01a5c8; color:#fffafa; font-weight:700; z-index:50}
+/* ===== map page shell: slim wooden bar + the map filling the rest ===== */
+.mapshell{--bar:52px; position:fixed; inset:0; z-index:40; display:grid; grid-template-rows:auto minmax(0,1fr); background:var(--wood-dark)}
+.mapbar{display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; min-height:var(--bar); padding-block:6px;
+  padding-left:max(12px,env(safe-area-inset-left,0px)); padding-right:max(12px,env(safe-area-inset-right,0px));
+  background:var(--wood); color:var(--on-wood); border-bottom:3px solid var(--wood-dark); box-shadow:inset 0 -3px 0 var(--wood-light)}
+.mapbar a{color:var(--on-wood)}
+.mapbar-home{font-family:var(--display); font-weight:400; font-size:17px; letter-spacing:1px; text-transform:uppercase}
+.mapbar-tabs{display:flex; border:3px solid var(--wood-dark); border-radius:4px; overflow:hidden}
+.mapbar-tabs button{font-family:var(--display); font-size:15px; letter-spacing:1px; text-transform:uppercase; padding:5px 12px; border:0; cursor:pointer; background:var(--wood-light); color:var(--on-wood)}
+.mapbar-tabs button[aria-pressed="true"]{background:var(--sun); color:var(--wood-dark)}
+.mapbar-credit{font-size:13px; text-decoration:underline; text-underline-offset:3px; margin-left:auto}
+.mapbar .langs{margin-left:auto}
+.mapbar-credit + .langs{margin-left:0}
+.mapbody{position:relative; min-height:0}
+.mapframe{display:block; width:100%; height:100%; border:0; background:#2f90b0}
+.mapbody .mg{position:absolute; z-index:1}
+.map-wait{position:absolute; inset:0; display:grid; place-items:center; background:#01a5c8; color:#fffafa; font-weight:700}
+
+.qa{margin:8px 0 0; display:grid; gap:10px; max-width:72ch}
+.qa > div{background:var(--paper-2); border:2px solid var(--paper-3); border-radius:5px; padding:10px 14px}
+.qa dt{font-weight:800; margin:0 0 2px}
+.qa dd{margin:0}
 
 /* ===== photos ===== */
 .fallback{display:grid; place-items:center; width:100%; height:100%; font-family:var(--display); color:var(--on-wood);
