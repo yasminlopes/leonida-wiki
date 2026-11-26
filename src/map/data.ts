@@ -1,18 +1,23 @@
 import { T, type Txt } from "../content";
 
-// Base layer: the official printable "Visit Leonida" map (Rockstar Games), served at 3000 px wide by gta.wiki.
-// Every position below is in pixels of that 3000 x 4104 image, read from the place names printed on the map.
-// Place names come from the official map and from gta.wiki's GTA VI location categories (CC BY-NC-SA 3.0).
-export const MAP_W = 3000;
-export const MAP_H = 4104;
-/** Inner edge of the printed frame (white border with grid ticks), in image pixels. */
-export const FRAME = { left: 101, top: 99, right: 2899, bottom: 3994 };
+// Base layer: the official "State of Leonida" map (Rockstar Games), 3446 x 3446 px, served by gta.wiki.
+// It only prints the county names, so place names are drawn by the app on top of it.
+export const MAP_W = 3446;
+export const MAP_H = 3446;
+export const SEA_COLOR = "#53aecb"; // sampled from the map, so the edges blend into the background
+
+// Places were read from the official printable map (3000 px wide). This affine transform carries
+// those positions onto the base map; fitted on six landmarks, error under 20 px.
+const fromPrint = (x: number, y: number) => ({
+  x: Math.round(0.9089 * x - 0.0295 * y + 430.7),
+  y: Math.round(-0.0091 * x + 0.9235 * y - 109.4),
+});
 
 export type Region = { id: string; name: string; x: number; y: number };
 export type Category = { id: string; group: string; color: string; name: Txt; icon: string; about: Txt };
 export type Marker = { id: string; cat: string; x: number; y: number; r?: string; t?: Txt; d?: Txt; name?: string };
 
-export const REGIONS: Region[] = [
+const REGIONS_PRINT: Region[] = [
   { id: "vice-city", name: "Vice City", x: 2060, y: 2150 },
   { id: "leonida-keys", name: "Leonida Keys", x: 1300, y: 3470 },
   { id: "grassrivers", name: "Grassrivers", x: 1352, y: 2719 },
@@ -22,6 +27,8 @@ export const REGIONS: Region[] = [
 ];
 
 // Glyphs drawn for this project (24x24, filled, even-odd so inner shapes become holes).
+export const REGIONS: Region[] = REGIONS_PRINT.map((r) => ({ ...r, ...fromPrint(r.x, r.y) }));
+
 const ICON = {
   city: "M2 22V11h5V6h6v5h2V2h7v20H2zm3-3h2v-2H5v2zm0-4h2v-2H5v2zm5 4h2v-2h-2v2zm0-4h2v-2h-2v2zm0-4h2V9h-2v2zm8 8h2v-2h-2v2zm0-4h2v-2h-2v2zm0-4h2V9h-2v2zm0-4h2V5h-2v2z",
   hood: "M12 2.5 22.5 11H19v11h-5.5v-6.5h-3V22H5V11H1.5zM12 6.2 7 10.3V20h1.5v-6.5h7V20H17v-9.7z",
@@ -103,17 +110,27 @@ const PLACES: [string, string, string, number, number][] = [
   ["paradise-rv", "poi", "Paradise RV Park", 1413, 2787], ["th-power", "poi", "T.H. Power Station", 1889, 2917],
 ];
 
-const nearestRegion = (x: number, y: number) =>
+const nearestRegion = ({ x, y }: { x: number; y: number }) =>
   REGIONS.reduce((best, r) => (Math.hypot(r.x - x, r.y - y) < Math.hypot(best.x - x, best.y - y) ? r : best)).id;
 
 export const MARKERS: Marker[] = [
-  ...PLACES.map(([id, cat, name, x, y]) => ({ id, cat, x, y, r: nearestRegion(x, y), t: T(name, name) })),
-  { id: "brian", cat: "story", x: 1760, y: 3330, r: "leonida-keys", t: T("Brian Heder's place", "Casa do Brian Heder"), d: T("Where Jason rents a room. Exact spot not confirmed.", "Onde o Jason aluga um quarto. Ponto exato não confirmado.") },
-  { id: "onlyraw", cat: "story", x: 2060, y: 2100, r: "vice-city", t: T("Only Raw Records", "Only Raw Records"), d: T("Boobie and Dre'Quan's studio. Exact spot not confirmed.", "Estúdio do Boobie e do Dre'Quan. Ponto exato não confirmado.") },
-  { id: "club", cat: "story", x: 2120, y: 2240, r: "vice-city", t: T("Boobie Ike's club", "Clube do Boobie Ike"), d: T("One of Boobie's businesses. Exact spot not confirmed.", "Um dos negócios do Boobie. Ponto exato não confirmado.") },
+  ...PLACES.map(([id, cat, name, px, py]) => ({ id, cat, ...fromPrint(px, py), r: nearestRegion(fromPrint(px, py)), t: T(name, name) })),
+  { id: "brian", cat: "story", ...fromPrint(1760, 3330), r: "leonida-keys", t: T("Brian Heder's place", "Casa do Brian Heder"), d: T("Where Jason rents a room. Exact spot not confirmed.", "Onde o Jason aluga um quarto. Ponto exato não confirmado.") },
+  { id: "onlyraw", cat: "story", ...fromPrint(2060, 2100), r: "vice-city", t: T("Only Raw Records", "Only Raw Records"), d: T("Boobie and Dre'Quan's studio. Exact spot not confirmed.", "Estúdio do Boobie e do Dre'Quan. Ponto exato não confirmado.") },
+  { id: "club", cat: "story", ...fromPrint(2120, 2240), r: "vice-city", t: T("Boobie Ike's club", "Clube do Boobie Ike"), d: T("One of Boobie's businesses. Exact spot not confirmed.", "Um dos negócios do Boobie. Ponto exato não confirmado.") },
 ];
 
 /** Map pixels <-> the fake lng/lat MapLibre works in. Near the equator Mercator is close to flat at this size. */
 export const K = 0.0001;
 export const toLngLat = (x: number, y: number): [number, number] => [x * K, -y * K];
 export const fromLngLat = (lng: number, lat: number) => ({ x: Math.round(lng / K), y: Math.round(-lat / K) });
+
+/** How a place name is drawn on the map, following the label kinds of the big game maps. */
+export type LabelKind = "place" | "district" | "area" | "nature" | "lake";
+export const labelKind = (m: Marker): LabelKind | null => {
+  if (m.cat === "city") return "place";
+  if (m.cat === "hood") return "district";
+  if (m.cat === "island" || m.cat === "airport" || m.cat === "poi") return "area";
+  if (m.cat === "nature") return m.id.includes("lake") ? "lake" : "nature";
+  return null;
+};

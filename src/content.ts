@@ -42,8 +42,8 @@ export const IMG = {
   "port-gellhorn": wikiImg("PortGellhorn-GTAVI-Postcard.jpg", 1400),
   ambrosia: wikiImg("Ambrosia-GTAVI-Postcard.jpg", 1400),
   "mount-kalaga": wikiImg("MountKalaga-GTAVI-Postcard.jpg", 1400),
-  map: wikiImg("StateofLeonida-GTAVI-PrintableMap.jpg", 3000),
-  mapThumb: wikiImg("StateofLeonida-GTAVI-PrintableMap.jpg", 600),
+  map: wikiImg("StateofLeonida-GTAVI-Map.png"),
+  mapThumb: wikiImg("StateofLeonida-GTAVI-Map.png", 600),
   hero: wikiImg("Artwork-Trailer2Thumbnail-GTAVI.jpg", 1920),
 };
 

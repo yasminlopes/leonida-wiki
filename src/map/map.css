@@ -2,7 +2,7 @@
    Tokens first; the components below only read tokens. The map is a single deliberate look (no light/dark split). */
 .mg{
   --mg-grad: linear-gradient(202deg, #955d8d 0%, #855381 30%, #78487a 65%, #6a3e6c 100%);
-  --mg-sea: #01a5c8; /* sampled from the map's own sea */
+  --mg-sea: #53aecb; /* sampled from the base map's sea */
   --mg-ink: #fffafa;
   --mg-title: #fff9cb;
   --mg-head: #ffd4a8;
@@ -38,8 +38,22 @@
 
 /* map layer (MapLibre owns the canvas inside) */
 .mg-view{ position: absolute; inset: 0; background: var(--mg-sea) }
-.mg.night{ --mg-sea: #015b6e }
+.mg.night{ --mg-sea: #2d6070 }
 .mg-view.adding .maplibregl-canvas{ cursor: crosshair }
+/* place names, sized by --ls (2^(zoom-11)) so they grow with the map like printed text.
+   Colors and halos follow the label kinds of the reference map. */
+.mg-label{ --base: 9px; --fg: #e6e6e6; --halo: #000; pointer-events: none; white-space: nowrap; margin-top: 2px;
+  font-family: var(--mg-body); font-weight: 600; line-height: 1.1; font-size: calc(var(--base) * var(--ls, 1)); color: var(--fg);
+  text-shadow: 0 0 2px var(--halo), 1px 1px 0 var(--halo), -1px -1px 0 var(--halo), 1px -1px 0 var(--halo), -1px 1px 0 var(--halo) }
+.mg-label.k-place{ --base: 11.5px; font-weight: 700 }
+.mg-label.k-district{ --base: 8.5px; --halo: #20202c }
+.mg-label.k-area{ --base: 8px; --fg: #fff; --halo: #20202c }
+.mg-label.k-nature{ --base: 8.5px; --fg: #7add95; --halo: #006c4d }
+.mg-label.k-lake{ --base: 8.5px; --fg: #aedbf2; --halo: #2f5c73; font-style: italic }
+.mg-view[data-zb="0"] .mg-label:not(.k-place){ display: none }
+.mg-view[data-zb="1"] .mg-label.k-area{ display: none }
+.mg-view .maplibregl-marker:has(.mg-label){ z-index: 0 }
+
 .mg-popwrap{ position: absolute; width: 0; height: 0; z-index: 3 }
 
 /* popup */
@@ -69,7 +83,8 @@
   border-radius: var(--mg-radius); background: var(--mg-grad); z-index: 5; overflow: hidden;
   box-shadow: 0 10px 30px rgba(15, 12, 26, .25); transition: transform .25s ease, opacity .25s ease }
 .mg-side.closed{ transform: translateX(calc(-100% - var(--mg-edge))); opacity: 0; pointer-events: none }
-.mg-scroll{ height: 100%; overflow-y: auto; padding: 28.8px 28.8px 24px; scrollbar-width: thin; scrollbar-color: rgba(255, 250, 250, .35) transparent }
+.mg-palms{ position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 300px; fill: #5a3159; opacity: .45; pointer-events: none }
+.mg-scroll{ position: relative;  height: 100%; overflow-y: auto; padding: 28.8px 28.8px 24px; scrollbar-width: thin; scrollbar-color: rgba(255, 250, 250, .35) transparent }
 .mg-logo{ display: grid; place-items: center; height: 85px; margin: 5px 0 0 }
 .mg-logo svg{ height: 85px; width: 85px }
 .mg-title{ margin: 19px 0 0; padding: 0; border: 0; text-align: center; font-family: var(--mg-cond); font-weight: 700; font-size: 24px; line-height: 26.4px;
