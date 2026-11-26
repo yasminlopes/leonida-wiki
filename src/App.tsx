@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { IMG, NAV, NOTE, PAGES, T, type Block as BlockT, type Lang, type Page } from "./content";
+import { IMG, NAV, NOTE, PAGES, REPO_URL, T, type Block as BlockT, type Lang, type Page } from "./content";
 import { LangCtx, PAGE_BY_ID, Photo, Rich, store, tr, useHashRoute, useLang } from "./lib";
 // The map pulls in MapLibre (~800 kB): load it only when the map page opens.
 const LeonidaMap = lazy(() => import("./map/LeonidaMap"));
@@ -277,9 +277,18 @@ export default function App() {
             </main>
           </div>
         )}
-        <p className="foot">{lang === "pt"
-          ? `O Leonida Wiki é um projeto de fã, não oficial. Não tem ligação nem aval da Rockstar Games ou da Take-Two Interactive. As imagens são da Rockstar Games, servidas pelo gta.wiki. Layout inspirado no Stardew Valley Wiki.`
-          : "Leonida Wiki is an unofficial fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Images belong to Rockstar Games, served by gta.wiki. Layout inspired by the Stardew Valley Wiki."}</p>
+        <footer className="foot">
+          <p className="oss">
+            <b>{lang === "pt" ? "Projeto open source." : "Open source project."}</b>{" "}
+            {lang === "pt"
+              ? "O código é aberto e qualquer pessoa pode ajudar: corrigir um erro, traduzir, adicionar uma página ou um lugar no mapa."
+              : "The code is open and anyone can help: fix a mistake, translate, add a page or a place on the map."}{" "}
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">{lang === "pt" ? "Contribua no GitHub" : "Contribute on GitHub"}</a>
+          </p>
+          <p>{lang === "pt"
+            ? "O Leonida Wiki é um projeto de fã, não oficial. Não tem ligação nem aval da Rockstar Games ou da Take-Two Interactive. As imagens são da Rockstar Games, servidas pelo gta.wiki."
+            : "Leonida Wiki is an unofficial fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Images belong to Rockstar Games, served by gta.wiki."}</p>
+        </footer>
       </div>
     </LangCtx.Provider>
   );

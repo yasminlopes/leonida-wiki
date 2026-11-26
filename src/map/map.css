@@ -101,6 +101,10 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .mg-count{ font-size: 14px; line-height: 21px; font-variant-numeric: tabular-nums }
 .mg-cat:hover .mg-cname{ color: var(--mg-title) }
+.mg-contrib{ display: grid; gap: 2px; margin: 14px 0 0; padding: 12px 16px; border-radius: 18px; background: var(--mg-pill); text-decoration: none }
+.mg-contrib:hover{ background: var(--mg-pill-hover) }
+.mg-contrib b{ font-family: var(--mg-cond); font-weight: 700; font-size: 16px; letter-spacing: .36px; text-transform: uppercase; color: var(--mg-head) }
+.mg-contrib span{ font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
 .mg-note{ margin: 18px 0 0; font-size: 12.5px; line-height: 18px; opacity: .8; max-width: none }
 
 /* right progress panel */

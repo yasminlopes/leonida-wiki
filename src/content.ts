@@ -20,6 +20,8 @@ export type Page = {
 
 export const T = (en: string, pt: string): Txt => ({ en, pt });
 
+export const REPO_URL = "https://github.com/yasminlopes/leonida-wiki";
+
 // Official Rockstar art, served by gta.wiki (it allows other sites to show its images).
 // Nothing from Rockstar is stored in this repository.
 const WIKI = "https://gta.wiki/images/";

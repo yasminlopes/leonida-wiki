@@ -1,4 +1,4 @@
-/* Layout: wiki de fã no molde do wiki de Stardew (barra de madeira, menu lateral em caixas, papel com moldura dupla, ficha à direita) com tipografia condensada e pôr do sol de Leonida; o mapa segue o molde escuro de mapa interativo */
+/* Layout: wiki de fã com barra de madeira, menu lateral em caixas, papel com moldura dupla e ficha à direita, em tipografia condensada e pôr do sol de Leonida */
 :root{
   --sky:#2b8f9c; --sky-2:#f0a35c;
   --paper:#fbf2dc; --paper-2:#f1e0b8; --paper-3:#e6cf9c;
@@ -160,7 +160,11 @@ table.wt{border-collapse:collapse; width:100%; min-width:520px; font-size:15px; 
 .navbox .r>b{background:var(--paper-3); padding:6px 10px}
 .navbox .r>div{padding:6px 10px; background:var(--paper)}
 .navbox .r>div a+a::before{content:" · "; color:var(--muted); font-weight:400}
-.foot{text-align:center; font-size:13px; color:var(--on-wood); max-width:72ch; margin:4px auto 0}
+.foot{display:grid; gap:8px; justify-items:center; text-align:center; font-size:13px; color:var(--on-wood); max-width:72ch; margin:4px auto 0}
+.foot p{margin:0; max-width:none}
+.foot a{color:var(--on-wood); text-decoration:underline; text-underline-offset:3px}
+.foot .oss{background:var(--wood); border:3px solid var(--wood-dark); border-radius:6px; box-shadow:inset 0 0 0 2px var(--wood-light); padding:10px 14px; font-size:14px}
+.foot .oss a{display:inline-block; margin-top:2px; font-weight:800; color:var(--sun)}
 
 .map-wait{position:fixed; inset:0; display:grid; place-items:center; background:#01a5c8; color:#fffafa; font-weight:700; z-index:50}
 

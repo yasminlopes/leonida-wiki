@@ -28,12 +28,20 @@ npm run dev
 | `src/map/data.ts` | Lugares do mapa, categorias e regiões |
 | `src/map/LeonidaMap.tsx` | Mapa interativo |
 
+## Contribua
+
+O projeto é open source e toda ajuda é bem-vinda: corrigir um texto, traduzir, criar uma página ou adicionar um lugar no mapa.
+
+1. Faça um fork e crie uma branch
+2. Rode `npm install` e `npm run dev`
+3. Textos do wiki ficam em `src/content.ts`; lugares do mapa em `src/map/data.ts` (posição em pixels do mapa oficial de 3000 px)
+4. Rode `npm run build` e abra um pull request
+
 ## Créditos e direitos
 
 - Projeto de fã, não oficial. Sem ligação nem aval da Rockstar Games ou da Take-Two Interactive.
 - Grand Theft Auto, Leonida e todas as artes, retratos e o mapa oficial pertencem à **Rockstar Games**. Nenhuma imagem da Rockstar está neste repositório: o app carrega as imagens do [gta.wiki](https://gta.wiki), que permite esse uso.
 - Nomes de lugares tirados do mapa oficial de Leonida e das categorias do [gta.wiki](https://gta.wiki) (CC BY-NC-SA 3.0).
-- Layout do wiki inspirado no Stardew Valley Wiki; layout do mapa inspirado nos mapas interativos de jogos.
 
 ## Licença
 

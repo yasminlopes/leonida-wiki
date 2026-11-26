@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type GeoJSONSource, type Map as MLMap, type MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { IMG, type Lang } from "../content";
+import { IMG, REPO_URL, type Lang } from "../content";
 import { store, tr, useLang } from "../lib";
 import { CATS, FRAME, GROUPS, MAP_H, MAP_W, MARKERS, REGIONS, fromLngLat, toLngLat, type Marker } from "./data";
 import "./map.css";
@@ -325,6 +325,7 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
           <h1 className="mg-title">{pt ? "Mapa interativo de Leonida" : "Leonida interactive map"}</h1>
           <div className="mg-meta">
             <a href="#main"><b>LEONIDA</b> WIKI</a>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
             <span className="mg-langs">
               <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
               <button type="button" aria-pressed={lang === "pt"} onClick={() => setLang("pt")}>PT</button>
@@ -381,6 +382,10 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
           <p className="mg-note">{pt
             ? "Mapa oficial de Leonida (Rockstar Games), servido pelo gta.wiki. Nomes dos lugares do mapa oficial e do gta.wiki (CC BY-NC-SA 3.0). Locais da história têm posição aproximada."
             : "Official Leonida map (Rockstar Games), served by gta.wiki. Place names from the official map and gta.wiki (CC BY-NC-SA 3.0). Story spots are approximate."}</p>
+          <a className="mg-contrib" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            <b>{pt ? "Projeto open source" : "Open source project"}</b>
+            <span>{pt ? "Falta um lugar? Contribua no GitHub" : "Missing a place? Contribute on GitHub"}</span>
+          </a>
         </div>
       </aside>
       <button type="button" className={"mg-tab left" + (leftOpen ? "" : " closed")} aria-label={leftOpen ? (pt ? "Fechar painel" : "Close panel") : (pt ? "Abrir painel" : "Open panel")} onClick={() => setLeftOpen((o) => !o)}>
