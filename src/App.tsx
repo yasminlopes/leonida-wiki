@@ -3,6 +3,7 @@ import { IMG, NAV, NOTE, PAGES, REPO_URL, T, type Block as BlockT, type Lang, ty
 import { LangCtx, PAGE_BY_ID, Photo, Rich, store, tr, useHashRoute, useLang } from "./lib";
 import MapPage from "./map/MapPage";
 import { CATS, MARKERS } from "./map/data";
+import { PEOPLE, PEOPLE_GROUPS } from "./people";
 
 /* ---------------- header ---------------- */
 function SunLogo() {
@@ -28,7 +29,7 @@ function Search() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const hay = useMemo(() => PAGES.map((p) => ({ p, text: JSON.stringify(p).toLowerCase() })), []);
+  const hay = useMemo(() => PAGES.map((p) => ({ p, text: (JSON.stringify(p) + (p.id === "all-characters" ? JSON.stringify(PEOPLE) : "")).toLowerCase() })), []);
   const v = q.trim().toLowerCase();
   const hits = v ? hay.filter((h) => h.text.includes(v)).slice(0, 8).map((h) => h.p) : [];
   useEffect(() => {
@@ -100,10 +101,11 @@ function Navbox() {
   return (
     <div className="navbox">
       <div className="h">Grand Theft Auto VI</div>
-      {row(T("People", "Pessoas"), ["lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "cast"])}
+      {row(T("People", "Pessoas"), ["lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "all-characters", "cast"])}
       {row(T("Places", "Lugares"), ["leonida", "counties", "vice-city", "leonida-keys", "grassrivers", "port-gellhorn", "ambrosia", "mount-kalaga", "map"])}
       {row(T("Game", "Jogo"), ["gameplay", "music", "editions", "trailers", "reception", "history", "development", "faq"])}
-      {row(T("To do", "O que fazer"), ["missions", "side-missions", "random-events", "collectibles", "completion"])}
+      {row(T("To do", "O que fazer"), ["missions", "side-missions", "random-events", "collectibles", "completion", "clothing", "safehouses", "cheats"])}
+      {row(T("World", "Mundo"), ["gangs", "law", "animals", "counties"])}
     </div>
   );
 }
@@ -160,6 +162,28 @@ function Block({ b }: { b: BlockT }) {
       </>
     );
   }
+  if (b.people) return (
+    <>
+      {PEOPLE_GROUPS.map((g) => {
+        const list = PEOPLE.filter((x) => x.g === g.id);
+        return (
+          <div key={g.id}>
+            <h2>{tr(g.name, lang)} ({list.length})</h2>
+            <div className="cards">{list.map((x) => (
+              <div className="card" key={x.n}>
+                <div className="av"><Photo src={x.img} fallback={x.n.replace(/[^A-Za-zÀ-ÿ ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase()} alt={x.n} /></div>
+                <div>
+                  <h4>{x.link ? <a href={"#" + x.link}>{x.n}</a> : x.n}</h4>
+                  <p>{tr(x.r, lang)}</p>
+                  {x.a && <p className="by">{lang === "pt" ? "Interpretação: " : "Played by: "}{x.a}</p>}
+                </div>
+              </div>
+            ))}</div>
+          </div>
+        );
+      })}
+    </>
+  );
   if (b.warn) return <div className="spoil"><b>Spoiler</b><span>{tr(b.warn, lang)}</span></div>;
   if (b.qa) return (
     <dl className="qa">{b.qa.map(([q, a], i) => (
@@ -197,7 +221,7 @@ function Article({ page }: { page: Page }) {
       {page.tabs && <div className="tabs">{page.tabs.map((t, i) => <span key={i} className={i === 0 ? "cur" : ""}>{tr(t, lang)}</span>)}</div>}
       <h1>{tr(page.title, lang)}</h1>
       {page.info && <Infobox page={page} />}
-      {page.note && <div className="spoil"><b>{lang === "pt" ? "Aviso" : "Note"}</b><span>{tr(NOTE, lang)}</span></div>}
+      {page.note && <div className="spoil"><b>Spoiler</b><span>{tr(NOTE, lang)}</span></div>}
       {page.body?.map((b, i) => <Block key={i} b={b} />)}
     </section>
   );

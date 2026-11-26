@@ -15,6 +15,8 @@ export type Block = {
   qa?: [Txt, Txt][];
   /** Spoiler warning box. */
   warn?: Txt;
+  /** The full character directory, rendered from people.ts. */
+  people?: boolean;
 };
 export type Page = {
   id: string; title: Txt; kind?: "main" | "map";
@@ -55,7 +57,7 @@ export const IMG = {
 const STUB = T("This article is a stub.", "Este artigo é um esboço.");
 const EXPAND = T("This article needs expansion.", "Este artigo precisa ser ampliado.");
 const HELP = T("Help wanted.", "Precisa de ajuda.");
-export const NOTE = T("This article only covers what was revealed before launch.", "Este artigo cobre só o que foi revelado antes do lançamento.");
+export const NOTE = T("This article has details of the game's story.", "Este artigo tem detalhes da história do jogo.");
 const L_STATE = T("State", "Estado");
 const L_BASED = T("Based on", "Inspirado em");
 const L_TERRAIN = T("Terrain", "Terreno");
@@ -71,9 +73,10 @@ export const PAGES: Page[] = [
   { id: "map", kind: "map", title: T("Interactive map", "Mapa interativo") },
 
   { id: "characters", title: T("Characters", "Personagens"), body: [
-    { lede: T("Category page · 8 characters revealed before launch", "Página de categoria · 8 personagens revelados antes do lançamento") },
+    { lede: T("Category page · the main cast", "Página de categoria · o elenco principal") },
     { p: T("Grand Theft Auto VI follows two protagonists. The people below were introduced by Rockstar in the trailers and on the official site before release. Characters met during the story are listed on their mission pages.",
            "Grand Theft Auto VI acompanha dois protagonistas. As pessoas abaixo foram apresentadas pela Rockstar nos trailers e no site oficial antes do lançamento. Quem aparece só durante a história está listado nas páginas de missão.") },
+    { p: T("Looking for someone else? The [[all-characters|full list]] has all 180 characters, from Mandy to the radio hosts. The unnamed people of Leonida are under [[gangs|gangs and groups]], [[law|police and services]] and [[animals|animals]].", "Procurando outra pessoa? A [[all-characters|lista completa]] tem os 180 personagens, da Mandy aos apresentadores de rádio. A gente sem nome de Leonida está em [[gangs|gangues e grupos]], [[law|polícia e serviços]] e [[animals|animais]].") },
     { h: T("Protagonists", "Protagonistas") },
     { cards: [
       { i: "LC", img: IMG.lucia, main: true, name: "Lucia Caminos", link: "lucia",
@@ -103,33 +106,41 @@ export const PAGES: Page[] = [
   { id: "lucia", title: T("Lucia Caminos", "Lucia Caminos"), tabs: CHAR_TABS, note: true,
     info: { i: "LC", img: IMG.lucia, rows: [
       [L_ROLE, T("Protagonist", "Protagonista")],
-      [T("Origin", "Origem"), "Liberty City"],
-      [T("Lives in", "Mora em"), "[[leonida|Leonida]]"],
+      [T("Full name", "Nome completo"), "Lucia Maria Rivera Caminos"],
+      [T("Born", "Nascimento"), T("20/11/2000, Bohan, Liberty City", "20/11/2000, Bohan, Liberty City")],
+      [T("Family", "Família"), T("Mia (mother), Tomás (son)", "Mia (mãe), Tomás (filho)")],
       [L_PARTNER, "[[jason|Jason Duval]]"],
       [T("Played by", "Interpretada por"), "Manni L. Perez"],
       [L_FIRST, TRAILER1],
-      [T("Status", "Situação"), T("Recently released from prison", "Recém-saída da prisão")],
     ] },
     body: [
-      { p: T("**Lucia Caminos** is one of the two protagonists of Grand Theft Auto VI. She is the first woman to lead a mainline entry in the series since the top-down games of the late 1990s.",
-             "**Lucia Caminos** é uma das duas protagonistas de Grand Theft Auto VI. É a primeira mulher a liderar um jogo principal da série desde os GTAs vistos de cima, do fim dos anos 1990.") },
-      { h: T("Background", "História") },
-      { p: T("Her father taught her to fight almost as soon as she could walk, and life has kept swinging at her ever since. Standing up for her family is what landed her in Leonida Penitentiary. She is first seen in an orange jumpsuit, talking to a parole officer.",
-             "O pai ensinou ela a brigar quase antes de ela aprender a andar, e a vida não parou de bater desde então. Defender a família foi o que levou ela pra Penitenciária de Leonida. A primeira cena mostra Lucia de macacão laranja, conversando com uma agente da condicional.") },
-      { p: T("Out of prison, she wants to be smarter about the life she chooses. Her mother still lives in Liberty City, and Lucia's dream of a better life is tied to her.",
-             "Fora da prisão, ela quer ser mais esperta com a vida que escolhe. A mãe dela ainda mora em Liberty City, e o sonho de Lucia de uma vida melhor passa por ela.") },
-      { h: T("Relationship with Jason", "Relação com Jason") },
-      { p: T("Lucia and [[jason|Jason]] are a couple who fall into crime together after a simple job goes wrong. Both trailers frame them as a modern outlaw duo who only trust each other.",
-             "Lucia e [[jason|Jason]] são um casal que entra no crime junto depois que um trabalho simples dá errado. Os dois trailers mostram a dupla como foras da lei modernos que só confiam um no outro.") },
-      { stub: [STUB, T("You can help Leonida Wiki by adding her mission list and outfits.", "Você pode ajudar o Leonida Wiki adicionando a lista de missões e as roupas dela.")] },
+      { p: T("**Lucia Caminos** is one of the two protagonists of Grand Theft Auto VI, and the first woman to lead the series with a voice and a story of her own.",
+             "**Lucia Caminos** é uma das duas protagonistas de Grand Theft Auto VI, e a primeira mulher a liderar a série com voz e história própria.") },
+      { h: T("Before the story", "Antes da história") },
+      { p: T("Lucia was born in Bohan, Liberty City, and moved to Leonida later. Her father taught her to fight when she was little, and she says she has been stealing cars since she was 14.",
+             "Lucia nasceu em Bohan, em Liberty City, e se mudou pra Leonida depois. O pai ensinou ela a brigar ainda pequena, e ela conta que rouba carro desde os 14 anos.") },
+      { p: T("Around 2024 she tried to steal a car as a gift for her mother, Mia, who was starting out in real estate. [[jason|Jason]] was after the same car. They fought over it, fooled the police by pretending to be a couple arguing, and ran off together. That is how they met.",
+             "Por volta de 2024 ela tentou roubar um carro pra dar de presente pra mãe, a Mia, que estava começando no ramo de imóveis. O [[jason|Jason]] queria o mesmo carro. Os dois brigaram por ele, enganaram a polícia fingindo ser um casal discutindo e fugiram juntos. Foi assim que se conheceram.") },
+      { p: T("They lived together for a while and then split up, because Lucia wanted fast money from robberies and Jason did not. After the break-up she had their son, Tomás, and raised him at her mother's house without telling Jason.",
+             "Eles moraram juntos por um tempo e depois se separaram, porque a Lucia queria dinheiro rápido de assalto e o Jason não. Depois do término ela teve o filho dos dois, o Tomás, e criou ele na casa da mãe sem contar pro Jason.") },
+      { p: T("Short of money, she drove for a ride app with the baby in the car until her account was shut down. She then tried to rob a money transfer shop in Little Cuba, was caught and went to the Hamlet Correctional Facility.",
+             "Sem dinheiro, ela dirigiu por aplicativo com o bebê no carro até a conta ser cancelada. Aí tentou assaltar uma loja de transferência de dinheiro em Little Cuba, foi pega e acabou no presídio de Hamlet.") },
+      { h: T("In the game", "No jogo") },
+      { p: T("The story starts in 2026, when Lucia gets out early and Jason picks her up at the prison gate. They decide to try again. She moves into his place in Key Lento, wears an ankle monitor and reports to a probation officer while looking for work through her friend Kat.",
+             "A história começa em 2026, quando a Lucia sai antes do previsto e o Jason busca ela no portão do presídio. Os dois decidem tentar de novo. Ela se muda pra casa dele em Key Lento, usa tornozeleira e se apresenta a um agente da condicional enquanto procura trabalho pela amiga Kat.") },
+      { p: T("A simple job for Kat's boyfriend, picking up a bag in Grassrivers, goes badly wrong and puts the couple on the run. The chapters are listed on the [[missions|main missions]] page.",
+             "Um trabalho simples pro namorado da Kat, buscar uma bolsa em Grassrivers, dá muito errado e coloca o casal em fuga. Os capítulos estão na página de [[missions|missões principais]].") },
+      { refs: [["gta.wiki: Lucia Caminos", "https://gta.wiki/w/Lucia_Caminos"]] },
     ] },
 
   { id: "jason", title: T("Jason Duval", "Jason Duval"), tabs: CHAR_TABS, note: true,
     info: { i: "JD", img: IMG.jason, rows: [
       [L_ROLE, T("Protagonist", "Protagonista")],
-      [T("Lives in", "Mora em"), "[[leonida-keys|Leonida Keys]]"],
-      [T("Background", "Passado"), T("Army veteran", "Ex-militar do Exército")],
-      [T("Works for", "Trabalha para"), "Brian Heder"],
+      [T("From", "De"), "[[ambrosia|Ambrosia]]"],
+      [T("Lives in", "Mora em"), "[[leonida-keys|Key Lento, Leonida Keys]]"],
+      [T("Background", "Passado"), T("Army, staff sergeant", "Exército, sargento")],
+      [T("Works for", "Trabalha para"), "[[brian|Brian Heder]]"],
+      [T("Family", "Família"), T("Tomás (son)", "Tomás (filho)")],
       [L_PARTNER, "[[lucia|Lucia Caminos]]"],
       [T("Played by", "Interpretado por"), "Dylan Rourke"],
       [L_FIRST, TRAILER1],
@@ -137,15 +148,19 @@ export const PAGES: Page[] = [
     body: [
       { p: T("**Jason Duval** is one of the two protagonists of Grand Theft Auto VI and Lucia's partner in crime and in life.",
              "**Jason Duval** é um dos dois protagonistas de Grand Theft Auto VI, parceiro de crime e de vida da Lucia.") },
-      { h: T("Background", "História") },
-      { p: T("Jason grew up surrounded by grifters and crooks. After a stint in the Army trying to shake off his troubled teens, he ended up in the [[leonida-keys|Keys]] doing the same kind of work again, this time for local drug runners. He wants an easy life, but things only get harder.",
-             "Jason cresceu cercado de trambiqueiros e bandidos. Depois de uma passagem pelo Exército tentando largar a adolescência problemática, acabou nas [[leonida-keys|Keys]] fazendo o mesmo tipo de serviço, agora pra traficantes da região. Ele quer uma vida tranquila, mas tudo só piora.") },
-      { p: T("He rents a place from **Brian Heder**, an old-school runner, and pays part of it by doing jobs for him. His friend **Cal Hampton** is usually nearby.",
-             "Ele aluga um canto do **Brian Heder**, um traficante das antigas, e paga parte disso fazendo serviços pra ele. O amigo **Cal Hampton** costuma estar por perto.") },
-      { h: T("Meeting Lucia", "Encontro com Lucia") },
-      { p: T("Jason meets [[lucia|Lucia]] soon after her release. What starts as a romance turns into a partnership when they get pulled into a criminal conspiracy that stretches across [[leonida|Leonida]].",
-             "Jason conhece a [[lucia|Lucia]] logo depois que ela sai da prisão. O que começa como romance vira parceria quando os dois são arrastados pra uma conspiração criminosa que se espalha por [[leonida|Leonida]].") },
-      { stub: [STUB, T("You can help Leonida Wiki by adding his mission list and safehouses.", "Você pode ajudar o Leonida Wiki adicionando a lista de missões e os esconderijos dele.")] },
+      { h: T("Before the story", "Antes da história") },
+      { p: T("Jason is from [[ambrosia|Ambrosia]]. In high school he played football for the local team alongside his best friend, [[drequan|Dre'Quan Priest]]. He then joined the Army, reached the rank of staff sergeant and was dishonourably discharged.",
+             "Jason é de [[ambrosia|Ambrosia]]. No colégio ele jogou futebol americano no time da cidade ao lado do melhor amigo, o [[drequan|Dre'Quan Priest]]. Depois entrou pro Exército, chegou a sargento e foi expulso com desonra.") },
+      { p: T("Back home he drifted into smuggling in the Keys. [[brian|Brian Heder]] lets him live for free in one of his houses in Key Lento in exchange for help with the business, and Jason works at the marina with [[cal|Cal Hampton]]. What he wants is to put down roots there.",
+             "De volta, ele acabou no contrabando das Keys. O [[brian|Brian Heder]] deixa ele morar de graça numa das casas dele em Key Lento em troca de ajuda no negócio, e o Jason trabalha na marina com o [[cal|Cal Hampton]]. O que ele quer é criar raízes ali.") },
+      { p: T("He met [[lucia|Lucia]] around 2024, when both tried to steal the same car. They split up, and he only found out later that she had given birth to his son, Tomás.",
+             "Ele conheceu a [[lucia|Lucia]] por volta de 2024, quando os dois tentaram roubar o mesmo carro. Eles se separaram, e só depois ele ficou sabendo que ela tinha tido um filho dele, o Tomás.") },
+      { h: T("In the game", "No jogo") },
+      { p: T("In 2026 Jason spends his days on jobs around Key Lento: collecting from Brian's tenants, fixing things for neighbours and diving for treasure with Kenton Rees. When Lucia is released he gets the house ready and picks her up.",
+             "Em 2026 o Jason passa os dias em trabalhos por Key Lento: cobrando os inquilinos do Brian, consertando coisa pra vizinho e mergulhando atrás de tesouro com o Kenton Rees. Quando a Lucia é solta, ele arruma a casa e vai buscar ela.") },
+      { p: T("After the Grassrivers job goes wrong he is shot, their house is burned down and the two have to hide in a motel in Kelly County. From there they rob small shops in the countryside to save enough to move to [[vice-city|Vice City]].",
+             "Depois que o trabalho em Grassrivers dá errado ele leva um tiro, a casa deles é queimada e os dois precisam se esconder num motel em Kelly County. De lá eles assaltam comércio pequeno do interior pra juntar dinheiro e se mudar pra [[vice-city|Vice City]].") },
+      { refs: [["gta.wiki: Jason Duval", "https://gta.wiki/w/Jason_Duval"]] },
     ] },
 
   { id: "leonida", title: T("State of Leonida", "Estado de Leonida"),
@@ -670,6 +685,143 @@ export const PAGES: Page[] = [
     { refs: [["gta.wiki: 100% Completion in GTA VI", "https://gta.wiki/w/100%25_Completion_in_GTA_VI"]] },
   ] },
 
+  { id: "gangs", title: T("Gangs and groups", "Gangues e grupos"), body: [
+    { warn: T("Some of these groups only matter later in the story.", "Alguns destes grupos só ganham importância mais pra frente na história.") },
+    { p: T("Besides the named characters, Leonida is full of people who belong to something: street gangs, cartels, clubs, companies and sports teams. These are the groups you run into.",
+           "Além dos personagens com nome, Leonida é cheia de gente que pertence a alguma coisa: gangues de rua, cartéis, clubes, empresas e times. Estes são os grupos que você encontra.") },
+    { h: T("Gangs and criminal groups", "Gangues e grupos criminosos") },
+    { table: { head: [T("Group", "Grupo"), T("What it is", "O que é")], rows: [
+      ["Kingfishers", T("Criminal group that clashes with Brian's people in the Keys.", "Grupo criminoso que bate de frente com o pessoal do Brian nas Keys.")],
+      ["San4San", T("Haitian street gang from Vice City.", "Gangue de rua haitiana de Vice City.")],
+      ["Guardia Brothers", T("Cuban street gang from Vice City.", "Gangue de rua cubana de Vice City.")],
+      ["PTT Youngin$", T("Street gang with a compound you can raid in the Ultimate Edition.", "Gangue de rua com um complexo que dá pra invadir na Ultimate Edition.")],
+      ["M7", T("Gang from Hamlet.", "Gangue de Hamlet.")],
+      ["Marabunta Grande", T("Salvadoran street gang, back from GTA V.", "Gangue de rua salvadorenha, de volta do GTA V.")],
+      ["Ballas", T("Street gang from Los Santos, back from GTA V.", "Gangue de rua de Los Santos, de volta do GTA V.")],
+      ["Final Chapter MC", T("Outlaw motorcycle club.", "Motoclube fora da lei.")],
+      ["La Polilla Negra", T("Colombian cartel behind the Sinfrontera National Bank.", "Cartel colombiano por trás do Sinfrontera National Bank.")],
+      ["Kolt & Associates", T("Criminal organisation.", "Organização criminosa.")],
+      ["Thrillbillies", T("Dirt bike crew from the Thrillbilly Mud Club that also pulls robberies.", "Turma de motocross do Thrillbilly Mud Club que também faz assaltos.")],
+    ] } },
+    { h: T("Other groups", "Outros grupos") },
+    { table: { head: [T("Group", "Grupo"), T("What it is", "O que é")], rows: [
+      ["Cellerica", T("Wellness organisation for women, led by Cecilia Richardson.", "Organização de bem-estar para mulheres, comandada por Cecilia Richardson.")],
+      ["Megamundo", T("Company run by César and Petra Navarro.", "Empresa comandada por César e Petra Navarro.")],
+      ["AudaCity", T("Stunt company behind a chain of side missions.", "Empresa de acrobacias por trás de uma série de missões secundárias.")],
+      ["Dodos Rising!", T("Activist group with its own side missions.", "Grupo ativista com missões secundárias próprias.")],
+      ["Myways", T("Right-wing political organisation.", "Organização política de direita.")],
+      ["The Furverts", T("Leonida's furry community.", "A comunidade furry de Leonida.")],
+      ["Fuerzas Armadas Populares", T("Revolutionary group.", "Grupo revolucionário.")],
+      ["FAILE", T("Artist collective that designed the tattoos of the Ultimate Edition parlour.", "Coletivo de artistas que desenhou as tatuagens do estúdio da Ultimate Edition.")],
+    ] } },
+    { h: T("Sports teams", "Times") },
+    { p: T("Vice City has the Flamingos (baseball), the Narcos (basketball), the Manatees and the Mambas (football) and the Club de Fútbol (soccer). Capri has the Jackals. Many of them show up on the [[collectibles|collectible cards]].",
+           "Vice City tem os Flamingos (beisebol), os Narcos (basquete), os Manatees e os Mambas (futebol americano) e o Club de Fútbol (futebol). Capri tem os Jackals. Vários deles aparecem nas [[collectibles|cartas colecionáveis]].") },
+    { p: T("The people who lead or represent these groups are on the [[all-characters|full character list]].", "As pessoas que lideram ou representam esses grupos estão na [[all-characters|lista completa de personagens]].") },
+    { refs: [["gta.wiki: Organizations in GTA VI", "https://gta.wiki/w/Category:Organizations_in_GTA_VI"]] },
+  ] },
+
+  { id: "law", title: T("Police and services", "Polícia e serviços"), body: [
+    { p: T("Leonida does not have one police force. Each town and county has its own, and who shows up depends on where you commit the crime. See [[gameplay|Gameplay]] for how the wanted level works.",
+           "Leonida não tem uma polícia só. Cada cidade e cada condado tem a sua, e quem aparece depende de onde você comete o crime. Veja em [[gameplay|Jogabilidade]] como funciona o nível de procurado.") },
+    { table: { head: [T("Type", "Tipo"), T("Forces", "Forças")], rows: [
+      [T("City police", "Polícia das cidades"), "Vice City (VCPD), Vice Beach (VBPD), Key Lento (KLPD), Hamlet, Port Gellhorn, Ambrosia, Belville, Capri"],
+      [T("County sheriffs", "Xerifes dos condados"), "Kelly, Leonard, Lummox, Mariana"],
+      [T("State", "Estaduais"), T("Leonida Highway Patrol, Leonida Department of Corrections", "Leonida Highway Patrol (rodovias), Leonida Department of Corrections (presídios)")],
+      [T("Federal and special", "Federais e especiais"), T("National Coast Guard, National Park Rangers, Customs and Border Control, Bureau of Liquor, Tobacco, and Firearms, Tactical Response Unit", "National Coast Guard (guarda costeira), National Park Rangers (parques), Customs and Border Control (alfândega), Bureau of Liquor, Tobacco, and Firearms (bebidas, tabaco e armas), Tactical Response Unit (tropa tática)")],
+      [T("Wildlife", "Fauna"), T("Protection of Animals & Controlled Hunting, which watches over hunting", "Protection of Animals & Controlled Hunting, que fiscaliza a caça")],
+      [T("Fire and rescue", "Bombeiros e resgate"), T("County fire rescue (Kelly, Leonard, Mariana), Lummox Emergency Services, Fast Pass EMS ambulances", "Bombeiros dos condados (Kelly, Leonard, Mariana), Lummox Emergency Services, ambulâncias da Fast Pass EMS")],
+    ] } },
+    { p: T("On the water the Coast Guard takes over, and in the national park the rangers do.", "Na água quem assume é a guarda costeira, e no parque nacional são os guardas-florestais.") },
+    { refs: [["gta.wiki: Organizations in GTA VI", "https://gta.wiki/w/Category:Organizations_in_GTA_VI"]] },
+  ] },
+
+  { id: "animals", title: T("Animals", "Animais"), body: [
+    { p: T("Leonida's wildlife is the largest in the series: the game's list has 255 animals to study, from more than 170 species. There are over 60 kinds of birds and more than 30 land mammals, plus fish, reptiles and sea life.",
+           "A fauna de Leonida é a maior da série: a lista do jogo tem 255 animais pra estudar, de mais de 170 espécies. São mais de 60 tipos de aves e mais de 30 mamíferos terrestres, além de peixes, répteis e vida marinha.") },
+    { p: T("Animals to track come in three kinds: rare, discoverable and legendary. 61 of them are in the hunting collection, each with a habitat and a recommended weapon. Studying 100 animals counts towards [[completion|100% completion]].",
+           "Os animais pra rastrear são de três tipos: raros, descobríveis e lendários. 61 deles estão na coleção de caça, cada um com habitat e arma recomendada. Estudar 100 animais conta pros [[completion|100% do jogo]].") },
+    { table: { head: [T("Group", "Grupo"), T("Some of the species", "Algumas das espécies")], rows: [
+      [T("Land mammals", "Mamíferos terrestres"), T("Deer, boars, bobcats, mountain lions, black bears, foxes, raccoons, armadillos, squirrels, monkeys, cows, dogs, cats, rats", "Veados, javalis, linces, onças-pardas, ursos-negros, raposas, guaxinins, tatus, esquilos, macacos, vacas, cachorros, gatos, ratos")],
+      [T("Birds", "Aves"), T("Flamingos, pelicans, herons, egrets, spoonbills, ospreys, cranes, swans, ducks, seagulls, pigeons, peacocks, macaws, parrots, cockatoos", "Flamingos, pelicanos, garças, colhereiros, águias-pescadoras, grous, cisnes, patos, gaivotas, pombos, pavões, araras, papagaios, cacatuas")],
+      [T("Reptiles and amphibians", "Répteis e anfíbios"), T("Alligators (including an albino one), crocodiles, iguanas, monitor lizards, snakes, tortoises, turtles, cane toads", "Jacarés (incluindo um albino), crocodilos, iguanas, lagartos-monitor, cobras, jabutis, tartarugas, sapos-cururu")],
+      [T("Sea life", "Vida marinha"), T("Dolphins, manatees, killer whales, sharks, hammerheads, stingrays, sea turtles, eels, jellyfish, lionfish, snook", "Golfinhos, peixes-boi, orcas, tubarões, tubarões-martelo, arraias, tartarugas marinhas, enguias, águas-vivas, peixes-leão, robalos")],
+      [T("Zoo and exotic", "De zoológico e exóticos"), T("Bengal tigers, chimpanzees, capuchin monkeys", "Tigres-de-bengala, chimpanzés, macacos-prego")],
+    ] } },
+    { p: T("A few animals have names of their own, like Jason's snake Dolores and the orca Makenzi. They are on the [[all-characters|full character list]].",
+           "Alguns animais têm nome próprio, como a cobra Dolores, do Jason, e a orca Makenzi. Eles estão na [[all-characters|lista completa de personagens]].") },
+    { refs: [["gta.wiki: Animals in GTA VI", "https://gta.wiki/w/Animals_in_GTA_VI"]] },
+  ] },
+
+  { id: "clothing", title: T("Clothing, bonuses and merch", "Roupas, brindes e produtos"), body: [
+    { p: T("Jason and Lucia can change clothes, hair, tattoos and accessories. Part of it is bought in shops, part comes as a bonus and part is unlocked by finding things.",
+           "Jason e Lucia podem trocar de roupa, cabelo, tatuagem e acessório. Parte se compra em loja, parte vem de brinde e parte se libera achando coisas.") },
+    { h: T("Bonus: Vintage Vice City Pack", "Brinde: Vintage Vice City Pack") },
+    { p: T("This was the free bonus for anyone who pre-ordered or bought the game before 20/11/2026, with a look that recalls the 1980s Vice City. It was later put on sale separately.",
+           "Este foi o brinde de quem comprou o jogo na pré-venda ou até 20/11/2026, com um visual que lembra a Vice City dos anos 80. Depois ele passou a ser vendido à parte.") },
+    { table: { head: [T("Item", "Item"), T("What it is", "O que é")], rows: [
+      [T("For Jason", "Pro Jason"), T("Vintage pastel suit", "Terno pastel de época")],
+      [T("For Lucia", "Pra Lucia"), T("Red sequin mini dress and a curled hairstyle", "Vestido curto de lantejoula vermelha e um penteado cacheado")],
+      [T("Weapons", "Armas"), T("Palm tree pattern inspired by Tommy Vercetti's shirt", "Estampa de palmeiras inspirada na camisa do Tommy Vercetti")],
+      [T("Vehicle", "Veículo"), T("'55 Stanier, a classic car", "'55 Stanier, um carro clássico")],
+      [T("Property", "Propriedade"), T("Shore Court personal garage, in Ocean Beach", "Garagem pessoal Shore Court, em Ocean Beach")],
+    ] } },
+    { h: T("Vice City T-shirts and souvenirs", "Camisetas de Vice City e lembranças") },
+    { p: T("The Vice City T-shirt is sold at Washed Ashore Souvenirs, a souvenir shop in Shoreline Market. It comes in coral, sandstone and black, for US$ 36 to US$ 38, for both Jason and Lucia. The same shop sells bracelets, sunglasses and flip flops.",
+           "A camiseta de Vice City é vendida na Washed Ashore Souvenirs, uma loja de lembranças no Shoreline Market. Ela vem em coral, areia e preto, por US$ 36 a US$ 38, tanto pro Jason quanto pra Lucia. A mesma loja vende pulseiras, óculos de sol e chinelos.") },
+    { h: T("Shops", "Lojas") },
+    { table: { head: [T("Shop", "Loja"), T("Where", "Onde"), T("What it sells", "O que vende")], rows: [
+      ["Washed Ashore Souvenirs", "Shoreline Market", T("Vice City T-shirts, jewelry, sunglasses, flip flops. Cheap.", "Camisetas de Vice City, bijuteria, óculos de sol, chinelos. Barata.")],
+      ["Stock 305", "Stockyard, Vice City", T("Streetwear: caps, hoodies, jackets, jeans, sneakers, masks. Items cost around US$ 210 and up. Ultimate Edition only.", "Streetwear: bonés, moletons, jaquetas, jeans, tênis, máscaras. Peças a partir de uns US$ 210. Só na Ultimate Edition.")],
+      ["Strapz", "", T("Brand of flashy body armour vests.", "Marca de coletes à prova de bala chamativos.")],
+    ] } },
+    { h: T("Unlocked by finding", "Liberados achando") },
+    { p: T("Magazines around the map unlock new tattoos and styles of hair and makeup, and there are luxury watches hidden in different places for each protagonist. See [[collectibles|Collectibles]].",
+           "Revistas espalhadas pelo mapa liberam tatuagens e estilos de cabelo e maquiagem, e há relógios de luxo escondidos em lugares diferentes pra cada protagonista. Veja [[collectibles|Colecionáveis]].") },
+    { h: T("Real-world collector's box", "Caixa de colecionador da vida real") },
+    { p: T("The Goodtime State: Vice City Collection is a limited box sold by the Rockstar Store, announced on 24/09/2026 and shipped from 19/11/2026. It cost 349.99 pounds in the United Kingdom, one per person, and sold out there in about two days. It does not include the game.",
+           "A Goodtime State: Vice City Collection é uma caixa limitada vendida pela loja da Rockstar, anunciada em 24/09/2026 e enviada a partir de 19/11/2026. Custava 349,99 libras no Reino Unido, uma por pessoa, e esgotou lá em uns dois dias. Ela não inclui o jogo.") },
+    { p: T("The box has 11 items themed on the Keys and on the in-game cartoon Macca & Friends: a Macca the Gator figure with a hidden compartment, Oakley sunglasses, a crossbody bag, a New Era cap, a mirror, a shot glass, a collectible spoon, a keychain, an enamel pin set, stickers and a double-sided poster.",
+           "A caixa tem 11 itens com o tema das Keys e do desenho Macca & Friends, que passa dentro do jogo: um boneco do Macca the Gator com compartimento secreto, óculos Oakley, uma bolsa transversal, um boné New Era, um espelho, um copo de shot, uma colher de colecionador, um chaveiro, um conjunto de broches, adesivos e um pôster frente e verso.") },
+    { refs: [
+      ["gta.wiki: Vintage Vice City Pack", "https://gta.wiki/w/Vintage_Vice_City_Pack"],
+      ["gta.wiki: Washed Ashore Souvenirs", "https://gta.wiki/w/Clothing_in_GTA_VI/Washed_Ashore_Souvenirs"],
+      ["gta.wiki: Vice City Collection", "https://gta.wiki/w/Grand_Theft_Auto_VI:_The_Goodtime_State_%E2%80%93_Vice_City_Collection"],
+    ] },
+  ] },
+
+  { id: "safehouses", title: T("Safehouses", "Esconderijos"), body: [
+    { warn: T("The list shows where the couple lives at each point of the story.", "A lista mostra onde o casal mora em cada ponto da história.") },
+    { p: T("Jason and Lucia change address as the story moves on. Each safehouse opens after one mission and most of them close after another.",
+           "Jason e Lucia mudam de endereço conforme a história anda. Cada esconderijo abre depois de uma missão e a maioria fecha depois de outra.") },
+    { table: { head: [T("Safehouse", "Esconderijo"), T("Opens after", "Abre depois de"), T("Closes after", "Fecha depois de")], rows: [
+      [T("Jason's house, Key Lento", "Casa do Jason, Key Lento"), "Gone Fishing", "Home Sweet Home"],
+      ["Starlet Motel, Kelly County", "Discharge Time", "Checking Out"],
+      [T("Bayside safehouse, Vice City", "Apartamento em Bayside, Vice City"), "Welcome to Vice City", "The Cartel Heist"],
+      ["Y Hotel, Suite 701", "Ocean Beach", ""],
+    ] } },
+    { h: T("Garages", "Garagens") },
+    { p: T("There are two personal garages: Paradise Garage, in Watson Bay, from the Ultimate Edition, and Shore Court Garage, in Ocean Beach, from the Vintage Vice City Pack. See [[editions|Editions and price]] and [[clothing|Clothing, bonuses and merch]].",
+           "São duas garagens pessoais: a Paradise Garage, em Watson Bay, da Ultimate Edition, e a Shore Court Garage, em Ocean Beach, do Vintage Vice City Pack. Veja [[editions|Edições e preço]] e [[clothing|Roupas, brindes e produtos]].") },
+    { refs: [["gta.wiki: Safehouses in GTA VI", "https://gta.wiki/w/Safehouses_in_GTA_VI"]] },
+  ] },
+
+  { id: "cheats", title: T("Cheats", "Trapaças"), body: [
+    { p: T("The game has 61 cheats, but they work differently from the older games: none of them is available during the story. After the ending, a cheat list appears in the Progress menu, and each cheat has its own requirement, most of them tied to [[completion|100% completion]].",
+           "O jogo tem 61 trapaças, mas elas funcionam diferente dos jogos antigos: nenhuma fica disponível durante a história. Depois do final, uma lista de trapaças aparece no menu de Progresso, e cada uma tem o seu requisito, a maioria ligada aos [[completion|100% do jogo]].") },
+    { table: { head: [T("Group", "Grupo"), T("How many", "Quantas")], rows: [
+      [T("Player", "Jogador"), "10"],
+      [T("Combat", "Combate"), "11"],
+      [T("Spawn vehicles", "Fazer veículo aparecer"), "21"],
+      [T("Environment", "Ambiente"), "3"],
+      [T("Screen filters", "Filtros de tela"), "16"],
+    ] } },
+    { p: T("Codes are typed on the character's phone with the D-pad. A locked cheat does nothing, even with the right code. While a cheat is on, trophies are disabled and the game cannot be saved.",
+           "Os códigos são digitados no celular do personagem com o direcional. Trapaça bloqueada não faz nada, mesmo com o código certo. Enquanto uma trapaça está ligada, os troféus ficam desativados e não dá pra salvar o jogo.") },
+    { stub: [HELP, T("Add the codes and what unlocks each cheat.", "Adicione os códigos e o que libera cada trapaça.")] },
+    { refs: [["gta.wiki: Cheats in GTA VI", "https://gta.wiki/w/Cheats_in_GTA_VI"]] },
+  ] },
+
   { id: "faq", title: T("Frequently asked questions", "Perguntas frequentes"), body: [
     { qa: [
       [T("When did it come out?", "Quando saiu?"), T("On 19 November 2026, at midnight local time in each country.", "Em 19 de novembro de 2026, à meia-noite no horário local de cada país.")],
@@ -684,6 +836,13 @@ export const PAGES: Page[] = [
       [T("How many radio stations are there?", "Quantas rádios tem?"), T("24, two of them unlockable. See [[music|Music and radio]].", "24, duas delas desbloqueáveis. Veja [[music|Música e rádio]].")],
       [T("Does this wiki have spoilers?", "Este wiki tem spoiler?"), T("Character and place pages only cover what Rockstar showed before launch. The [[missions|mission]] pages list mission names, with a warning at the top, and do not tell the plot.", "As páginas de personagens e lugares cobrem só o que a Rockstar mostrou antes do lançamento. As páginas de [[missions|missões]] listam os nomes das missões, com aviso no topo, e não contam o enredo.")],
     ] },
+  ] },
+
+  { id: "all-characters", title: T("All characters", "Todos os personagens"), body: [
+    { warn: T("The list names every character in the game, including the antagonists and people who only show up late in the story.", "A lista traz todos os personagens do jogo, incluindo os antagonistas e gente que só aparece no fim da história.") },
+    { p: T("These are the 180 characters catalogued by the community, each with a short description, the actor when known and a portrait when there is one.", "Estes são os 180 personagens catalogados pela comunidade, cada um com uma descrição curta, o ator quando é conhecido e o retrato quando existe.") },
+    { people: true },
+    { refs: [["gta.wiki: Characters in GTA VI", "https://gta.wiki/w/Category:Characters_in_GTA_VI"]] },
   ] },
 
   { id: "cast", title: T("Voice cast", "Elenco de vozes"), body: [
@@ -719,6 +878,7 @@ export const PAGES: Page[] = [
              "O Cal é mais feliz em casa, de cerveja na mão, escutando o rádio da Guarda Costeira e mergulhando em teoria da conspiração. Ele não confia em quase nada que vem de fonte oficial.") },
       { p: T("Jason keeps trying to pull him out into the world. Cal thinks life at the quiet end of the country suits him fine.",
              "O Jason vive tentando arrastar ele pro mundo. O Cal acha que a vida no cantinho sossegado do país está ótima.") },
+      { p: T("Cal works at Brian's Boat Works & Marina with Jason and the pilot Donnie Carter, though he is usually the one taking it easy while Jason does the heavy lifting. He lives in Key Lento with his sister and her husband.", "O Cal trabalha na Brian's Boat Works & Marina com o Jason e o piloto Donnie Carter, embora quase sempre seja ele quem fica de boa enquanto o Jason pega no pesado. Ele mora em Key Lento com a irmã e o cunhado.") },
       { stub: [STUB, T("You can help by adding the missions he appears in.", "Você pode ajudar adicionando as missões em que ele aparece.")] },
     ] },
 
@@ -738,6 +898,7 @@ export const PAGES: Page[] = [
              "O dinheiro dele hoje está em imóveis, numa casa de strip e num estúdio de gravação. Ele é só sorriso com todo mundo, até a hora em que a conversa vira negócio.") },
       { p: T("With [[drequan|Dre'Quan Priest]] he runs the label Only Raw Records, which is betting on the duo [[real-dimez|Real Dimez]].",
              "Com o [[drequan|Dre'Quan Priest]] ele toca a gravadora Only Raw Records, que aposta na dupla [[real-dimez|Real Dimez]].") },
+      { p: T("Boobie grew up around La Perle and started hustling young, mentored by a big cocaine distributor. He later opened the Jack of Hearts club in Crosstown, where Only Raw Records has its base.", "O Boobie cresceu pelos lados de La Perle e começou no corre cedo, com um grande distribuidor de cocaína como mentor. Depois abriu o clube Jack of Hearts em Crosstown, onde fica a base da Only Raw Records.") },
       { stub: [STUB, T("You can help by adding his businesses on the map.", "Você pode ajudar adicionando os negócios dele no mapa.")] },
     ] },
 
@@ -757,6 +918,7 @@ export const PAGES: Page[] = [
              "O Dre'Quan sempre foi mais do corre que do crime. Vendia na rua pra pagar as contas, mas o que ele queria mesmo era música.") },
       { p: T("With Real Dimez signed, he wants to take his artists out of the strip clubs and onto bigger stages.",
              "Com a Real Dimez contratada, ele quer tirar os artistas dele das casas de strip e levar pra palcos maiores.") },
+      { p: T("He went to school with [[jason|Jason]] in Ambrosia, where they played football together. Jason says he is his only friend from there who did not end up an addict or a criminal.", "Ele estudou com o [[jason|Jason]] em Ambrosia, onde os dois jogavam futebol americano juntos. O Jason diz que ele é o único amigo de lá que não virou viciado nem bandido.") },
       { stub: [STUB, T("You can help by adding the Only Raw Records missions.", "Você pode ajudar adicionando as missões da Only Raw Records.")] },
     ] },
 
@@ -776,6 +938,7 @@ export const PAGES: Page[] = [
              "As duas começaram arrancando dinheiro de traficante pequeno e depois transformaram essa atitude em rima e em seguidores nas redes. Um single antigo com um rapper da cidade mostrou que elas conseguem emplacar.") },
       { p: T("After time apart, they are back together and want the hit that takes them out of the neighbourhood for good.",
              "Depois de um tempo separadas, estão juntas de novo e querem o sucesso que tira as duas do bairro de vez.") },
+      { p: T("The duo is Bae-Luxe and Roxy Rashad. The track that made them known was a collaboration with the rapper DWNPLY, five years before the events of the game.", "A dupla é formada por Bae-Luxe e Roxy Rashad. A faixa que deixou as duas conhecidas foi uma parceria com o rapper DWNPLY, cinco anos antes dos acontecimentos do jogo.") },
       { stub: [STUB, T("You can help by listing their songs on the in-game radio.", "Você pode ajudar listando as músicas delas no rádio do jogo.")] },
     ] },
 
@@ -792,6 +955,7 @@ export const PAGES: Page[] = [
       { h: T("Who he is", "Quem é") },
       { p: T("Confident, charming and sharp, Raul plans carefully and still pushes his crews further every time. His recklessness raises the stakes for everyone around him.",
              "Confiante, charmoso e esperto, o Raul planeja com cuidado e mesmo assim empurra a equipe mais longe a cada vez. A ousadia dele aumenta o risco pra todo mundo em volta.") },
+      { p: T("Raul shared a prison cell with [[brian|Brian Heder]] in the past. His crew has Andrea on communications and disguises, Karim on technology and Felipe as the getaway driver, with Valentina putting up the money.", "O Raul já dividiu cela com o [[brian|Brian Heder]]. A equipe dele tem a Andrea na comunicação e nos disfarces, o Karim na tecnologia e o Felipe como motorista de fuga, com a Valentina bancando os trabalhos.") },
       { stub: [STUB, T("You can help by adding the heists he runs.", "Você pode ajudar adicionando os assaltos que ele comanda.")] },
     ] },
 
@@ -811,6 +975,7 @@ export const PAGES: Page[] = [
              "Ele ainda passa mercadoria pelo estaleiro que toca com a terceira esposa, a Lori. Hoje prefere deixar os mais novos correrem o risco.") },
       { p: T("[[jason|Jason]] lives in one of his properties without paying rent, as long as he helps with local collections and shows up when Brian calls.",
              "O [[jason|Jason]] mora numa das propriedades dele sem pagar aluguel, desde que ajude nas cobranças da região e apareça quando o Brian chama.") },
+      { p: T("His business is Brian's Boat Works & Marina, in Key Lento, where [[jason|Jason]], [[cal|Cal]] and the pilot Donnie Carter work. He once shared a prison cell with [[raul|Raul Bautista]].", "O negócio dele é a Brian's Boat Works & Marina, em Key Lento, onde trabalham o [[jason|Jason]], o [[cal|Cal]] e o piloto Donnie Carter. Ele já dividiu cela com o [[raul|Raul Bautista]].") },
       { stub: [STUB, T("You can help by adding his boat yard on the map.", "Você pode ajudar adicionando o estaleiro dele no mapa.")] },
     ] },
 
@@ -830,7 +995,7 @@ export const PAGES: Page[] = [
 
 export const NAV: { h: Txt; ids: string[] }[] = [
   { h: T("Navigation", "Navegação"), ids: ["main", "map", "faq"] },
-  { h: T("The game", "O jogo"), ids: ["gameplay", "missions", "side-missions", "random-events", "collectibles", "completion", "music", "editions", "trailers", "reception", "history", "development"] },
-  { h: T("People", "Pessoas"), ids: ["characters", "lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "cast"] },
+  { h: T("The game", "O jogo"), ids: ["gameplay", "missions", "side-missions", "random-events", "collectibles", "completion", "clothing", "safehouses", "cheats", "music", "editions", "trailers", "reception", "history", "development"] },
+  { h: T("People", "Pessoas"), ids: ["characters", "all-characters", "lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "cast", "gangs", "law", "animals"] },
   { h: T("Places", "Lugares"), ids: ["leonida", "counties", "vice-city", "leonida-keys", "grassrivers", "port-gellhorn", "ambrosia", "mount-kalaga"] },
 ];
