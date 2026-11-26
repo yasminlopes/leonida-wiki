@@ -3,12 +3,12 @@ import maplibregl, { type GeoJSONSource, type Map as MLMap, type MapMouseEvent }
 import "maplibre-gl/dist/maplibre-gl.css";
 import { IMG, REPO_URL, type Lang } from "../content";
 import { store, tr, useLang } from "../lib";
-import { CATS, GROUPS, MAP_H, MAP_W, MARKERS, REGIONS, SEA_COLOR, fromLngLat, labelKind, toLngLat, type Marker } from "./data";
+import { CATS, FRAME, GROUPS, MAP_H, MAP_W, MARKERS, REGIONS, fromLngLat, toLngLat, type Marker } from "./data";
 import "./map.css";
 
 type Pin = { id: string; x: number; y: number; name: string };
 
-const SEA = { day: SEA_COLOR, night: "#2d6070" }; // night = day sea at the raster's 0.55 brightness
+const SEA = { day: "#01a5c8", night: "#015b6e" };
 const catOf = (id: string) => CATS.find((c) => c.id === id)!;
 
 function Glyph({ d }: { d: string }) {
@@ -68,32 +68,6 @@ function SunMark() {
   );
 }
 
-/** Decorative palm silhouettes for the bottom of the sidebar (drawn for this project). */
-function Palms() {
-  const palm = (x: number, y: number, h: number, lean: number, flip = 1) => {
-    const tx = x + lean, ty = y - h;
-    const leaf = (ang: number, len: number, droop: number) => {
-      const r = (ang * Math.PI) / 180;
-      const ex = tx + Math.cos(r) * len * flip, ey = ty + Math.sin(r) * len + droop;
-      const mx = tx + Math.cos(r) * len * 0.5 * flip, my = ty + Math.sin(r) * len * 0.5 - len * 0.18;
-      const nx = -Math.sin(r) * 9, ny = Math.cos(r) * 9;
-      return `M${tx},${ty} Q${mx + nx},${my + ny} ${ex},${ey} Q${mx - nx},${my - ny} ${tx},${ty}Z`;
-    };
-    const trunk = `M${x - 7},${y} Q${x + lean * 0.35 - 6},${y - h * 0.55} ${tx - 3},${ty} L${tx + 3},${ty} Q${x + lean * 0.35 + 6},${y - h * 0.55} ${x + 7},${y}Z`;
-    const leaves = [[-160, 92, 34], [-125, 86, 18], [-90, 70, 4], [-55, 88, 16], [-20, 96, 34], [10, 80, 46], [-190, 74, 50]]
-      .map(([a, l, d]) => leaf(a, l, d)).join(" ");
-    return <path d={trunk + " " + leaves} />;
-  };
-  return (
-    <svg className="mg-palms" viewBox="0 0 422 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      {palm(70, 300, 210, 30)}
-      {palm(320, 300, 250, -40, -1)}
-      {palm(390, 300, 150, -20, -1)}
-      {palm(200, 300, 120, 18)}
-    </svg>
-  );
-}
-
 /** Full-screen interactive map on MapLibre: floating category sidebar, progress panel, round controls, day/night. */
 export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) {
   const lang = useLang();
@@ -148,10 +122,24 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
         version: 8,
         sources: {
           leonida: { type: "image", url: IMG.map, coordinates: [toLngLat(0, 0), toLngLat(MAP_W, 0), toLngLat(MAP_W, MAP_H), toLngLat(0, MAP_H)] },
+          frame: {
+            type: "geojson",
+            data: {
+              type: "Feature", properties: {},
+              geometry: {
+                type: "Polygon",
+                coordinates: [
+                  [toLngLat(-4000, -4000), toLngLat(MAP_W + 4000, -4000), toLngLat(MAP_W + 4000, MAP_H + 4000), toLngLat(-4000, MAP_H + 4000), toLngLat(-4000, -4000)],
+                  [toLngLat(FRAME.left, FRAME.top), toLngLat(FRAME.left, FRAME.bottom), toLngLat(FRAME.right, FRAME.bottom), toLngLat(FRAME.right, FRAME.top), toLngLat(FRAME.left, FRAME.top)],
+                ],
+              },
+            },
+          },
         },
         layers: [
           { id: "sea", type: "background", paint: { "background-color": SEA.day } },
           { id: "leonida", type: "raster", source: "leonida", paint: { "raster-fade-duration": 0 } },
+          { id: "frame", type: "fill", source: "frame", paint: { "fill-color": SEA.day, "fill-antialias": false } },
         ],
       },
       attributionControl: false,
@@ -212,29 +200,10 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
       }
       setSel(null);
     });
-    // Place names: DOM labels pinned to the map. Their size follows the zoom (like text printed on the map),
-    // and the smaller kinds only appear once there is room for them.
-    const box = boxRef.current!;
-    const labelMarkers = MARKERS.flatMap((m) => {
-      const kind = labelKind(m);
-      if (!kind) return [];
-      const el = document.createElement("span");
-      el.className = "mg-label k-" + kind;
-      el.textContent = tr(m.t, "en");
-      return [new maplibregl.Marker({ element: el, anchor: "top" }).setLngLat(toLngLat(m.x, m.y)).addTo(map)];
-    });
-    const sizeLabels = () => {
-      const z = map.getZoom();
-      box.style.setProperty("--ls", String(2 ** (z - 11)));
-      box.dataset.zb = z < 11.6 ? "0" : z < 12.5 ? "1" : "2";
-    };
-    sizeLabels();
-    map.on("zoom", sizeLabels);
-
     map.on("mouseenter", "markers", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "markers", () => { map.getCanvas().style.cursor = ""; });
 
-    return () => { labelMarkers.forEach((l) => l.remove()); map.remove(); mapRef.current = null; };
+    return () => { map.remove(); mapRef.current = null; };
   }, []);
 
   // first view: the whole state between the two panels, or a region sent from a wiki page
@@ -245,7 +214,7 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
     const r = focus ? REGIONS.find((x) => x.id === focus) : null;
     if (focus) store.set("leonida-focus", null);
     if (r) map.jumpTo({ center: toLngLat(r.x, r.y), zoom: 12.4 });
-    else map.fitBounds([toLngLat(640, 3270), toLngLat(2830, 250)], { padding: padding(), animate: false });
+    else map.fitBounds([toLngLat(380, 3760), toLngLat(2700, 430)], { padding: padding(), animate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
@@ -278,6 +247,7 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
     if (!map || !ready) return;
     const sea = night ? SEA.night : SEA.day;
     map.setPaintProperty("sea", "background-color", sea);
+    map.setPaintProperty("frame", "fill-color", sea);
     map.setPaintProperty("leonida", "raster-brightness-max", night ? 0.55 : 1);
   }, [night, ready]);
 
@@ -350,7 +320,6 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
 
       {/* ---------- left sidebar ---------- */}
       <aside className={"mg-side" + (leftOpen ? "" : " closed")} aria-label={pt ? "Categorias do mapa" : "Map categories"}>
-        <Palms />
         <div className="mg-scroll">
           <a className="mg-logo" href="#main" aria-label="Leonida Wiki"><SunMark /></a>
           <h1 className="mg-title">{pt ? "Mapa interativo de Leonida" : "Leonida interactive map"}</h1>
