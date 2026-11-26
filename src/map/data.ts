@@ -1,0 +1,118 @@
+import { T, type Txt } from "../content";
+
+// Base layer: the official printable "Visit Leonida" map (Rockstar Games), served at 3000 px wide by gta.wiki.
+// Every position below is in pixels of that 3000 x 4104 image, read from the place names printed on the map.
+// Place names come from the official map and from gta.wiki's GTA VI location categories (CC BY-NC-SA 3.0).
+export const MAP_W = 3000;
+export const MAP_H = 4104;
+/** Inner edge of the printed frame (white border with grid ticks), in image pixels. */
+export const FRAME = { left: 101, top: 99, right: 2899, bottom: 3994 };
+
+export type Region = { id: string; name: string; x: number; y: number };
+export type Category = { id: string; group: string; color: string; name: Txt; icon: string; about: Txt };
+export type Marker = { id: string; cat: string; x: number; y: number; r?: string; t?: Txt; d?: Txt; name?: string };
+
+export const REGIONS: Region[] = [
+  { id: "vice-city", name: "Vice City", x: 2060, y: 2150 },
+  { id: "leonida-keys", name: "Leonida Keys", x: 1300, y: 3470 },
+  { id: "grassrivers", name: "Grassrivers", x: 1352, y: 2719 },
+  { id: "port-gellhorn", name: "Port Gellhorn", x: 914, y: 1467 },
+  { id: "ambrosia", name: "Ambrosia", x: 1664, y: 1465 },
+  { id: "mount-kalaga", name: "Mount Kalaga", x: 1492, y: 930 },
+];
+
+const ICON = {
+  city: "M3 21V9l6-4v4l6-4v16H3zm2-2h2v-2H5v2zm0-4h2v-2H5v2zm4 4h2v-2H9v2zm0-4h2v-2H9v2zm4 4h2v-2h-2v2zm0-4h2v-2h-2v2zm4 6V3h4v18h-4z",
+  hood: "M12 3l9 7h-3v10h-5v-6h-2v6H6V10H3z",
+  island: "M12 4c2 0 3.5 1.2 4 3 1.7-.3 3.4.6 4 2.2-2.3-.8-4.4-.3-5.6 1.1L13 18h4c1.7 0 3 1.3 3 3H4c0-1.7 1.3-3 3-3h4l1.4-7.6C11 9.1 9 8.7 6.6 9.5 7.3 7.6 9 6.7 10.7 7 11 5.3 11.5 4 12 4z",
+  plane: "M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z",
+  tree: "M12 2l6 9h-3l4 6h-5v5h-4v-5H5l4-6H6z",
+  poi: "M5 2h2v20H5zM8 3h11l-3 4.5L19 12H8z",
+  star: "M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z",
+  pin: "M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+};
+
+export const GROUPS: { id: string; name: Txt }[] = [
+  { id: "places", name: T("Places", "Lugares") },
+  { id: "landmarks", name: T("Landmarks", "Pontos de referência") },
+  { id: "story", name: T("Story", "História") },
+];
+
+export const CATS: Category[] = [
+  { id: "city", group: "places", color: "#fffafa", icon: ICON.city, name: T("Towns", "Cidades"), about: T("Town on the official Leonida map.", "Cidade no mapa oficial de Leonida.") },
+  { id: "hood", group: "places", color: "#ffd6e0", icon: ICON.hood, name: T("Neighborhoods", "Bairros"), about: T("Neighborhood on the official Leonida map.", "Bairro no mapa oficial de Leonida.") },
+  { id: "island", group: "places", color: "#ffe7a8", icon: ICON.island, name: T("Islands and keys", "Ilhas e keys"), about: T("Island on the official Leonida map.", "Ilha no mapa oficial de Leonida.") },
+  { id: "airport", group: "landmarks", color: "#bfe3ff", icon: ICON.plane, name: T("Airports", "Aeroportos"), about: T("Airport or airfield on the official map.", "Aeroporto ou pista de pouso no mapa oficial.") },
+  { id: "nature", group: "landmarks", color: "#b7ecb0", icon: ICON.tree, name: T("Nature", "Natureza"), about: T("Park, lake or wild area on the official map.", "Parque, lago ou área selvagem no mapa oficial.") },
+  { id: "poi", group: "landmarks", color: "#e0c8ff", icon: ICON.poi, name: T("Attractions", "Atrações"), about: T("Landmark named on the official map.", "Ponto marcado no mapa oficial.") },
+  { id: "story", group: "story", color: "#ffd27a", icon: ICON.star, name: T("Spots (approx.)", "Locais (aprox.)"), about: T("Revealed before launch. Exact spot not confirmed.", "Revelado antes do lançamento. Ponto exato não confirmado.") },
+  { id: "mine", group: "story", color: "#ffc2d0", icon: ICON.pin, name: T("My markers", "Meus marcadores"), about: T("Your own marker.", "Seu marcador.") },
+];
+
+// [id, category, name, x, y]
+const PLACES: [string, string, string, number, number][] = [
+  // towns
+  ["vice-city", "city", "Vice City", 2009, 2134], ["vice-beach", "city", "Vice Beach", 2554, 2007], ["hamlet", "city", "Hamlet", 1681, 2811],
+  ["port-gellhorn", "city", "Port Gellhorn", 914, 1467], ["capri", "city", "Capri", 862, 2163], ["ambrosia", "city", "Ambrosia", 1664, 1465],
+  ["belville", "city", "Belville", 1972, 1624], ["waning-sands", "city", "Waning Sands", 2217, 1326], ["watson-bay", "city", "Watson Bay", 1296, 2886],
+  ["key-lento", "city", "Key Lento", 1704, 3415], ["southwind", "city", "Southwind", 984, 3503], ["bonanza", "city", "Bonanza", 1444, 583],
+  ["grayson", "city", "Grayson", 1141, 894], ["millport", "city", "Millport", 1953, 944], ["moreau", "city", "Moreau", 1546, 681],
+  ["draper-island", "city", "Draper Island", 740, 1230], ["grassrivers", "city", "Grassrivers", 1352, 2719], ["frogswater", "city", "Frogswater", 1330, 1409],
+  ["gellhorn", "city", "Gellhorn", 1058, 1834], ["emerald-springs", "city", "Emerald Springs", 1379, 1725], ["big-pine", "city", "Big Pine", 1181, 2554],
+  ["bluegrass", "city", "Bluegrass", 1681, 2595], ["pelican-valley", "city", "Pelican Valley", 1565, 3005], ["belpoint", "city", "Belpoint", 528, 2252],
+  ["sabal-palms", "city", "Sabal Palms", 2111, 1325], ["cellerica", "city", "Cellerica", 1957, 1672], ["wild-hog-point", "city", "Wild Hog Point", 740, 1598],
+  // Vice City and Vice Beach neighborhoods
+  ["little-cuba", "hood", "Little Cuba", 1981, 2186], ["downtown", "hood", "Downtown", 2104, 2193], ["salton", "hood", "Salton", 1864, 2218],
+  ["balsero", "hood", "Balsero", 1758, 2050], ["rockridge", "hood", "Rockridge", 1957, 2041], ["crosstown", "hood", "Crosstown", 2093, 2036],
+  ["la-perle", "hood", "La Perle", 2038, 1906], ["bayside", "hood", "Bayside", 2155, 1937], ["stockyard", "hood", "Stockyard", 2169, 1845],
+  ["decor-district", "hood", "Decor District", 2178, 1778], ["southside", "hood", "Southside", 1871, 2665], ["peacock-bay", "hood", "Peacock Bay", 1993, 2622],
+  ["peacock-estates", "hood", "Peacock Estates", 1979, 2707], ["tequesta", "hood", "Tequesta", 2020, 2441], ["tequesta-retreat", "hood", "Tequesta Retreat", 2185, 2430],
+  ["washington-beach", "hood", "Washington Beach", 2594, 1823], ["ocean-beach", "hood", "Ocean Beach", 2584, 2144], ["port-vice-city", "hood", "Port Vice City", 2416, 2282],
+  // islands and keys
+  ["featherstone", "island", "Featherstone Islands", 1132, 644], ["saint-attaway", "island", "Saint Attaway Islands", 1584, 541], ["hyde-island", "island", "Hyde Island", 1724, 473],
+  ["frampton", "island", "Frampton Islands", 1929, 601], ["little-hardin", "island", "Little Hardin Island", 2323, 1019], ["zephyr", "island", "Zephyr Islands", 750, 1046],
+  ["crude-islands", "island", "Crude Islands", 566, 1793], ["sandbars", "island", "Sandbars", 427, 1661], ["washington-island", "island", "Washington Island", 2487, 1778],
+  ["penmarch-isle", "island", "Penmarch Isle", 2395, 1816], ["oldby-island", "island", "Oldby Island", 2507, 1877], ["rialto-islands", "island", "Rialto Islands", 2297, 1917],
+  ["casanova-island", "island", "Casanova Island", 2386, 1942], ["catalan-island", "island", "Catalan Island", 2241, 1976], ["vespucci-island", "island", "Vespucci Island", 2323, 1996],
+  ["starfish-island", "island", "Starfish Island", 2356, 2108], ["waxman-island", "island", "Waxman Island", 2312, 2186], ["dalton-island", "island", "Dalton Island", 2594, 2441],
+  ["gloriana-key", "island", "Gloriana Key", 2390, 2565], ["catalan-key", "island", "Catalan Key", 2185, 2634], ["corsair-key", "island", "Corsair Key", 2026, 3027],
+  ["shoeless-keys", "island", "Shoeless Keys", 1814, 3112], ["bobcat-key", "island", "Bobcat Key", 985, 2633], ["riquezas-keys", "island", "Riquezas Keys", 656, 3403],
+  ["goose-key", "island", "Goose Key", 836, 3472], ["permit-keys", "island", "Permit Keys", 1092, 3460], ["maroon-key", "island", "Maroon Key", 1350, 3528],
+  ["abismo-key", "island", "Abismo Key", 1350, 3660],
+  // airports
+  ["vcia", "airport", "Vice City International Airport", 1698, 2340], ["mile-zero", "airport", "Mile Zero Air Station", 829, 3568],
+  ["wild-hog-airfield", "airport", "Wild Hog Airfield", 798, 1545], ["henry-j-edwards", "airport", "Henry J Edwards Airport", 1094, 2698],
+  // parks and nature
+  ["kalaga", "nature", "Mount Kalaga National Park", 1492, 930], ["lake-leonida", "nature", "Lake Leonida", 1814, 1287], ["lake-tallaloko", "nature", "Lake Tallaloko", 1893, 839],
+  ["tortoise-lake", "nature", "Tortoise Lake", 938, 2135], ["three-toe-lake", "nature", "Three Toe Lake", 1438, 2281], ["cottonmouth-lake", "nature", "Cottonmouth Lake", 1528, 3145],
+  ["buckskin-swamp", "nature", "Buckskin Swamp", 1441, 1941], ["gullet-marsh", "nature", "Gullet Marsh", 1496, 2926], ["barebone", "nature", "Richard Barebone State Park", 2145, 1089],
+  ["manifest-canyon", "nature", "Manifest Canyon", 1169, 1209], ["courtland-park", "nature", "Courtland Park", 2143, 2576], ["vinewood-beach", "nature", "Vinewood Beach", 2369, 1373],
+  ["leaf-links", "nature", "Leaf Links", 2323, 1714],
+  // points of interest
+  ["state-prison", "poi", "Leonida State Prison", 1207, 1889], ["hamlet-correctional", "poi", "Hamlet Correctional Institution", 1652, 2757],
+  ["allied-crystal", "poi", "Allied Crystal Sugar Refinery", 1646, 1529], ["thrillbilly", "poi", "Thrillbilly Mud Club", 1440, 1288],
+  ["ambrosia-raceway", "poi", "Ambrosia Raceway Park", 1619, 1255], ["ambrosia-rodeo", "poi", "Ambrosia Rodeo Association", 1584, 1356],
+  ["gellhorn-raceway", "poi", "Gellhorn Raceway", 901, 1785], ["boone-speedway", "poi", "Boone Speedway", 1644, 2863], ["macalister-mine", "poi", "MacAlister Gold Mine", 1411, 695],
+  ["tallaloko-resort", "poi", "Tallaloko Lakeside Resort", 1810, 754], ["red-apple-orchard", "poi", "Father Scrumpy's Red Apple Orchard", 1047, 1192],
+  ["howe-dairy", "poi", "Howe Dairy", 1309, 1545], ["tuckers-citrus", "poi", "Tucker's Citrus Farms", 1419, 1569], ["chateau-cellerica", "poi", "Chateau Cellerica", 1928, 1563],
+  ["mount-hailes", "poi", "Mount Hailes Country Club", 1993, 1121], ["evergreen-mall", "poi", "Evergreen Mall of Waning Sands", 2159, 1415],
+  ["tisha-wocka", "poi", "Tisha-Wocka Flea Market", 1659, 2055], ["fleeca-field", "poi", "Fleeca Field", 1906, 2000], ["sahara-arena", "poi", "Sahara Arena", 2164, 2114],
+  ["flam", "poi", "FLAM", 2154, 2068], ["salton-memorial", "poi", "Salton Memorial Island", 2347, 2041], ["oceanarium", "poi", "Vice City Oceanarium", 2213, 2516],
+  ["breakwater-quarry", "poi", "Breakwater Quarry", 1300, 2391], ["sahara-data", "poi", "Sahara Network Data Center", 1381, 2545],
+  ["paradise-rv", "poi", "Paradise RV Park", 1413, 2787], ["th-power", "poi", "T.H. Power Station", 1889, 2917],
+];
+
+const nearestRegion = (x: number, y: number) =>
+  REGIONS.reduce((best, r) => (Math.hypot(r.x - x, r.y - y) < Math.hypot(best.x - x, best.y - y) ? r : best)).id;
+
+export const MARKERS: Marker[] = [
+  ...PLACES.map(([id, cat, name, x, y]) => ({ id, cat, x, y, r: nearestRegion(x, y), t: T(name, name) })),
+  { id: "brian", cat: "story", x: 1760, y: 3330, r: "leonida-keys", t: T("Brian Heder's place", "Casa do Brian Heder"), d: T("Where Jason rents a room. Exact spot not confirmed.", "Onde o Jason aluga um quarto. Ponto exato não confirmado.") },
+  { id: "onlyraw", cat: "story", x: 2060, y: 2100, r: "vice-city", t: T("Only Raw Records", "Only Raw Records"), d: T("Boobie and Dre'Quan's studio. Exact spot not confirmed.", "Estúdio do Boobie e do Dre'Quan. Ponto exato não confirmado.") },
+  { id: "club", cat: "story", x: 2120, y: 2240, r: "vice-city", t: T("Boobie Ike's club", "Clube do Boobie Ike"), d: T("One of Boobie's businesses. Exact spot not confirmed.", "Um dos negócios do Boobie. Ponto exato não confirmado.") },
+];
+
+/** Map pixels <-> the fake lng/lat MapLibre works in. Near the equator Mercator is close to flat at this size. */
+export const K = 0.0001;
+export const toLngLat = (x: number, y: number): [number, number] => [x * K, -y * K];
+export const fromLngLat = (lng: number, lat: number) => ({ x: Math.round(lng / K), y: Math.round(-lat / K) });

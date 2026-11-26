@@ -1,0 +1,156 @@
+/* Interactive map. Values measured from the reference screen (1470x751 viewport, DPR 1).
+   Tokens first; the components below only read tokens. The map is a single deliberate look (no light/dark split). */
+.mg{
+  --mg-grad: linear-gradient(202deg, #955d8d 0%, #855381 30%, #78487a 65%, #6a3e6c 100%);
+  --mg-sea: #01a5c8; /* sampled from the map's own sea */
+  --mg-ink: #fffafa;
+  --mg-title: #fff9cb;
+  --mg-head: #ffd4a8;
+  --mg-pill: rgba(255, 160, 206, .25);
+  --mg-pill-hover: rgba(255, 160, 206, .38);
+  --mg-pink: #ffc2d0;
+  --mg-dark: #0f0c1a;
+  --mg-ctrl: #78487a;
+  --mg-field: #6a3e6c;
+  --mg-field-bd: #855381;
+  --mg-field-ink: #fee8ea;
+  --mg-tab: #8a5585;
+  --mg-edge: 19.2px;
+  --mg-radius: 24px;
+  --mg-side-w: 422px;
+  --mg-right-w: 268.8px;
+  --mg-pill-h: 38.4px;
+  --mg-round: 55px;
+  --mg-gap: 15.72px;
+  /* "GTA Art Deco" in the reference is a proprietary face; these are the closest open ones */
+  --mg-cond: "Oswald", "Arial Narrow", sans-serif;
+  --mg-body: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+
+  position: fixed; inset: 0; z-index: 50; overflow: hidden;
+  background: var(--mg-sea); color: var(--mg-ink); font-family: var(--mg-body); font-size: 14px; line-height: 21px;
+  color-scheme: dark;
+}
+.mg *{ box-sizing: border-box }
+.mg button{ font: inherit; color: inherit; cursor: pointer }
+.mg a{ color: inherit; font-weight: inherit }
+.mg a:hover{ text-decoration: none }
+.mg :focus-visible{ outline: 2px solid var(--mg-title); outline-offset: 2px }
+
+/* map layer (MapLibre owns the canvas inside) */
+.mg-view{ position: absolute; inset: 0; background: var(--mg-sea) }
+.mg.night{ --mg-sea: #015b6e }
+.mg-view.adding .maplibregl-canvas{ cursor: crosshair }
+.mg-popwrap{ position: absolute; width: 0; height: 0; z-index: 3 }
+
+/* popup */
+.mg-pop{ position: absolute; left: -150px; bottom: 46px; width: 300px; background: var(--mg-grad); border-radius: 18px; padding: 16px 18px 16px;
+  box-shadow: 0 12px 30px rgba(15, 12, 26, .45); cursor: auto; font-size: 14.4px; line-height: 21.6px }
+.mg-pop::after{ content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; background: #78487a; transform: translateX(-50%) rotate(45deg) }
+.mg-pop h3{ margin: 6px 0 4px; font-family: var(--mg-cond); font-weight: 700; font-size: 22px; line-height: 26px; letter-spacing: .4px; text-transform: uppercase; color: var(--mg-title) }
+.mg-pop p{ margin: 0 0 12px; max-width: none }
+.mg-pop input{ width: 100%; height: 38px; border-radius: 1000px; border: 1px solid var(--mg-field-bd); background: var(--mg-field); color: var(--mg-field-ink); padding: 0 16px; font: inherit; margin: 0 0 12px }
+.mg-pc{ display: flex; gap: 6px; align-items: center; font-family: var(--mg-cond); font-weight: 700; font-size: 14px; letter-spacing: .385px; text-transform: uppercase; color: var(--mg-head) }
+.mg-x{ position: absolute; right: 10px; top: 6px; background: none; border: 0; font-size: 22px; line-height: 1; padding: 4px; opacity: .8 }
+.mg-row{ display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap }
+.mg-row .mg-pill{ flex: 1 1 auto }
+.mg-link{ background: none; border: 0; padding: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 3px }
+
+/* shared pill buttons */
+.mg-pill{ height: var(--mg-pill-h); padding: 0 16.8px; border: 0; border-radius: 1000px; background: var(--mg-pill);
+  font-size: 14.4px; font-weight: 500; letter-spacing: -.216px; line-height: 21.6px; color: var(--mg-ink); transition: background .15s ease }
+.mg-pill:hover{ background: var(--mg-pill-hover) }
+.mg-pill.primary, .mg-pill.on{ background: var(--mg-pink); color: var(--mg-dark); opacity: .9 }
+.mg-pill.primary:hover, .mg-pill.on:hover{ opacity: 1; background: var(--mg-pink) }
+.mg-ic{ width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #1b1420; display: inline-grid; place-items: center; flex: none }
+.mg-ic svg{ width: 12px; height: 12px; fill: #1b1420 }
+
+/* left sidebar */
+.mg-side{ position: absolute; left: var(--mg-edge); top: var(--mg-edge); bottom: var(--mg-edge); width: min(var(--mg-side-w), calc(100vw - 2 * var(--mg-edge)));
+  border-radius: var(--mg-radius); background: var(--mg-grad); z-index: 5; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(15, 12, 26, .25); transition: transform .25s ease, opacity .25s ease }
+.mg-side.closed{ transform: translateX(calc(-100% - var(--mg-edge))); opacity: 0; pointer-events: none }
+.mg-scroll{ height: 100%; overflow-y: auto; padding: 28.8px 28.8px 24px; scrollbar-width: thin; scrollbar-color: rgba(255, 250, 250, .35) transparent }
+.mg-logo{ display: grid; place-items: center; height: 85px; margin: 5px 0 0 }
+.mg-logo svg{ height: 85px; width: 85px }
+.mg-title{ margin: 19px 0 0; padding: 0; border: 0; text-align: center; font-family: var(--mg-cond); font-weight: 700; font-size: 24px; line-height: 26.4px;
+  letter-spacing: .42px; text-transform: uppercase; color: var(--mg-title); text-wrap: balance }
+.mg-meta{ display: flex; justify-content: center; align-items: center; gap: 18px; margin: 14px 0 0; font-size: 13px; letter-spacing: .3px }
+.mg-meta b{ font-weight: 600 }
+.mg-langs{ display: inline-flex; gap: 4px }
+.mg-langs button{ background: none; border: 0; padding: 2px 6px; border-radius: 6px; font-weight: 500; opacity: .7 }
+.mg-langs button[aria-pressed="true"]{ background: var(--mg-pill); opacity: 1 }
+.mg-two{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 0 }
+.mg-search{ position: relative; height: 48px; margin: 8px 0 14px; border-radius: 1000px; background: var(--mg-field); border: 1px solid var(--mg-field-bd) }
+.mg-search input{ width: 100%; height: 100%; border: 0; background: none; color: var(--mg-field-ink); font: inherit; font-size: 16.8px; line-height: 25.2px; padding: 0 52px 0 23px; outline: none; border-radius: 1000px }
+.mg-search input::placeholder{ color: var(--mg-field-ink); opacity: .75 }
+.mg-search input::-webkit-search-cancel-button{ display: none }
+.mg-search svg{ position: absolute; right: 22px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); fill: var(--mg-field-ink); pointer-events: none }
+.mg-results{ list-style: none; margin: -6px 0 14px; padding: 6px; border-radius: 18px; background: var(--mg-field); border: 1px solid var(--mg-field-bd) }
+.mg-results button{ display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; padding: 6px 10px; border-radius: 12px }
+.mg-results button:hover{ background: var(--mg-pill) }
+.mg-results .none{ padding: 6px 10px; opacity: .75 }
+.mg-section{ display: flex; align-items: center; gap: 10px; margin: 24px 0 0; padding: 0 0 4.8px; border: 0; font-family: var(--mg-body); font-weight: 500; font-size: 22px; line-height: 28px;
+  letter-spacing: 0; text-transform: none; color: var(--mg-ink) }
+.mg-section::before{ content: ""; width: 10px; height: 2px; background: currentColor }
+.mg-group{ margin: 0 0 14px }
+.mg-group h3{ margin: 0 0 2.2px; font-family: var(--mg-cond); font-weight: 700; font-size: 18px; line-height: 23.4px; letter-spacing: .36px; text-transform: uppercase; color: var(--mg-head) }
+.mg-cats{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px }
+.mg-cat{ display: flex; align-items: center; gap: 4.8px; min-height: 22px; margin: 0 0 2.4px; padding: 0; border: 0; background: none; text-align: left; min-width: 0 }
+.mg-cat.off{ opacity: .6 }
+.mg-cname{ flex: 1 1 auto; min-width: 0; font-family: var(--mg-cond); font-weight: 700; font-size: 14px; line-height: 21px; letter-spacing: .385px; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.mg-count{ font-size: 14px; line-height: 21px; font-variant-numeric: tabular-nums }
+.mg-cat:hover .mg-cname{ color: var(--mg-title) }
+.mg-note{ margin: 18px 0 0; font-size: 12.5px; line-height: 18px; opacity: .8; max-width: none }
+
+/* right progress panel */
+.mg-right{ position: absolute; right: var(--mg-edge); top: var(--mg-edge); width: var(--mg-right-w); border-radius: var(--mg-radius); background: var(--mg-grad);
+  padding: 21.8px 24px 24px; z-index: 5; display: grid; gap: 4.8px; box-shadow: 0 10px 30px rgba(15, 12, 26, .25); transition: transform .25s ease, opacity .25s ease }
+.mg-right.closed{ transform: translateX(calc(100% + var(--mg-edge))); opacity: 0; pointer-events: none }
+.mg-ptitle{ padding: 0 0 0 4.8px; margin: 0 0 14px; font-weight: 500; font-size: 19.2px; line-height: 26.88px; letter-spacing: -.288px }
+.mg-prog{ display: grid; gap: 6px; margin: 0 0 10px; font-size: 13px }
+.mg-bar{ height: 8px; border-radius: 1000px; background: rgba(15, 12, 26, .25); overflow: hidden }
+.mg-bar i{ display: block; height: 100%; border-radius: 1000px; background: var(--mg-pink) }
+.mg-feat{ margin: 30px 0 9.6px 10px; font-family: var(--mg-cond); font-weight: 700; font-size: 22px; line-height: 28px; letter-spacing: .4px; text-transform: uppercase }
+.mg-list{ list-style: none; margin: 0 0 0 10px; padding: 0; font-size: 14.4px; line-height: 21.6px; display: grid; gap: 2px }
+.mg-list li::before{ content: "• " }
+
+/* collapse tabs */
+.mg-tab{ position: absolute; top: 47px; width: 31px; height: 48px; border: 0; padding: 0; background: var(--mg-tab); z-index: 6; display: grid; place-items: center;
+  transition: left .25s ease, right .25s ease }
+.mg-tab svg{ width: 20px; height: 20px; fill: var(--mg-ink) }
+.mg-tab.left{ left: calc(var(--mg-edge) + var(--mg-side-w)); border-radius: 0 14px 14px 0 }
+.mg-tab.left.closed{ left: 0 }
+.mg-tab.right{ right: calc(var(--mg-edge) + var(--mg-right-w)); border-radius: 14px 0 0 14px }
+.mg-tab.right.closed{ right: 0 }
+
+/* round controls, bottom right */
+.mg-ctrls{ position: absolute; right: var(--mg-edge); bottom: max(16px, env(safe-area-inset-bottom, 0px)); display: grid; gap: var(--mg-gap); z-index: 4 }
+.mg-round, .mg-zoom button{ width: var(--mg-round); height: var(--mg-round); border: 0; padding: 0; display: grid; place-items: center; background: none }
+.mg-round{ border-radius: 1000px; background: var(--mg-ctrl) }
+.mg-round.on{ background: var(--mg-pink) }
+.mg-round.on svg{ fill: var(--mg-dark) }
+.mg-zoom{ border-radius: 1000px; background: var(--mg-ctrl); display: grid; overflow: hidden }
+.mg-ctrls svg{ width: 24px; height: 24px; fill: var(--mg-ink) }
+.mg-round:hover, .mg-zoom button:hover{ background-color: rgba(255, 250, 250, .1) }
+.mg-round:hover{ background: #86538a }
+
+/* day / night */
+.mg-daynight{ position: absolute; right: 89px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); display: flex; padding: 5.9px; border-radius: 1000px; background: var(--mg-ctrl); z-index: 4 }
+.mg-daynight button{ height: 47px; padding: 0 23.58px; border: 0; border-radius: 1000px; background: none; font-size: 15.72px; font-weight: 500; letter-spacing: -.2358px; line-height: 22px }
+.mg-daynight button[aria-pressed="true"]{ background: #fff; color: #111117 }
+
+.mg-loading, .mg-hint{ position: absolute; left: 50%; transform: translateX(-50%); background: var(--mg-ctrl); border-radius: 1000px; padding: 10px 20px; font-weight: 500; z-index: 3; text-align: center; max-width: 80% }
+.mg-loading{ top: 50% }
+.mg-hint{ top: 18px; background: var(--mg-pink); color: var(--mg-dark) }
+
+@media (max-width: 760px){
+  .mg{ --mg-edge: 12px; --mg-side-w: calc(100vw - 55px) }
+  .mg-right{ display: none }
+  .mg-tab.right{ display: none }
+  .mg-daynight{ right: auto; left: var(--mg-edge) }
+  .mg-daynight button{ height: 40px; padding: 0 16px }
+}
+@media (prefers-reduced-motion: reduce){
+  .mg-side, .mg-right, .mg-tab{ transition: none }
+}
