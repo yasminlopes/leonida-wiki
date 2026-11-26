@@ -61,8 +61,8 @@
 .mg-pill:hover{ background: var(--mg-pill-hover) }
 .mg-pill.primary, .mg-pill.on{ background: var(--mg-pink); color: var(--mg-dark); opacity: .9 }
 .mg-pill.primary:hover, .mg-pill.on:hover{ opacity: 1; background: var(--mg-pink) }
-.mg-ic{ width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #1b1420; display: inline-grid; place-items: center; flex: none }
-.mg-ic svg{ width: 12px; height: 12px; fill: #1b1420 }
+.mg-ic{ width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #1b1420; box-shadow: 0 0 0 1px #fffafa; display: inline-grid; place-items: center; flex: none }
+.mg-ic svg{ width: 13px; height: 13px; fill: #1b1420 }
 
 /* left sidebar */
 .mg-side{ position: absolute; left: var(--mg-edge); top: var(--mg-edge); bottom: var(--mg-edge); width: min(var(--mg-side-w), calc(100vw - 2 * var(--mg-edge)));

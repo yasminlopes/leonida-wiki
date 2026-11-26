@@ -12,7 +12,7 @@ const SEA = { day: "#01a5c8", night: "#015b6e" };
 const catOf = (id: string) => CATS.find((c) => c.id === id)!;
 
 function Glyph({ d }: { d: string }) {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} fillRule="evenodd" /></svg>;
 }
 const UI = {
   search: "M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z",
@@ -33,19 +33,24 @@ function makeIcon(color: string, path: string) {
   g.shadowColor = "rgba(15,12,26,.45)";
   g.shadowBlur = 4 * ratio;
   g.shadowOffsetY = 2 * ratio;
-  g.fillStyle = color;
+  // thin light ring, dark outline, flat fill: reads on both sea and land
   g.beginPath();
-  g.roundRect(3 * ratio, 2 * ratio, 26 * ratio, 26 * ratio, 8 * ratio);
+  g.roundRect(2 * ratio, 1 * ratio, 28 * ratio, 28 * ratio, 8 * ratio);
+  g.fillStyle = "#fffafa";
   g.fill();
   g.shadowColor = "transparent";
-  g.lineWidth = 2 * ratio;
+  g.beginPath();
+  g.roundRect(3.5 * ratio, 2.5 * ratio, 25 * ratio, 25 * ratio, 6.5 * ratio);
+  g.fillStyle = color;
+  g.fill();
+  g.lineWidth = 2.2 * ratio;
   g.strokeStyle = "#1b1420";
   g.stroke();
   g.save();
-  g.translate(7 * ratio, 6 * ratio);
-  g.scale((18 * ratio) / 24, (18 * ratio) / 24);
+  g.translate(6.5 * ratio, 5.5 * ratio);
+  g.scale((19 * ratio) / 24, (19 * ratio) / 24);
   g.fillStyle = "#1b1420";
-  g.fill(new Path2D(path));
+  g.fill(new Path2D(path), "evenodd");
   g.restore();
   return { image: g.getImageData(0, 0, size, size), ratio };
 }
@@ -147,6 +152,7 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
       maxBounds: [toLngLat(-900, MAP_H + 900), toLngLat(MAP_W + 900, -900)],
     });
     map.touchZoomRotate.disableRotation();
+    map.scrollZoom.setWheelZoomRate(1 / 150); // same wheel speed as the reference (MapLibre default is 1/450)
     map.keyboard.disableRotation();
     mapRef.current = map;
 
@@ -165,7 +171,7 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
         id: "markers", type: "symbol", source: "markers",
         layout: {
           "icon-image": ["concat", "cat-", ["get", "cat"]],
-          "icon-size": ["interpolate", ["linear"], ["zoom"], 9.6, 0.72, 11.5, 0.9, 13.5, 1.08],
+          "icon-size": 1, // fixed screen size at every zoom, like the reference
           // sit just above the printed place name instead of covering it
           "icon-anchor": "bottom",
           "icon-offset": [0, -6],

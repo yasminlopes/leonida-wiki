@@ -21,15 +21,16 @@ export const REGIONS: Region[] = [
   { id: "mount-kalaga", name: "Mount Kalaga", x: 1492, y: 930 },
 ];
 
+// Glyphs drawn for this project (24x24, filled, even-odd so inner shapes become holes).
 const ICON = {
-  city: "M3 21V9l6-4v4l6-4v16H3zm2-2h2v-2H5v2zm0-4h2v-2H5v2zm4 4h2v-2H9v2zm0-4h2v-2H9v2zm4 4h2v-2h-2v2zm0-4h2v-2h-2v2zm4 6V3h4v18h-4z",
-  hood: "M12 3l9 7h-3v10h-5v-6h-2v6H6V10H3z",
-  island: "M12 4c2 0 3.5 1.2 4 3 1.7-.3 3.4.6 4 2.2-2.3-.8-4.4-.3-5.6 1.1L13 18h4c1.7 0 3 1.3 3 3H4c0-1.7 1.3-3 3-3h4l1.4-7.6C11 9.1 9 8.7 6.6 9.5 7.3 7.6 9 6.7 10.7 7 11 5.3 11.5 4 12 4z",
-  plane: "M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z",
-  tree: "M12 2l6 9h-3l4 6h-5v5h-4v-5H5l4-6H6z",
-  poi: "M5 2h2v20H5zM8 3h11l-3 4.5L19 12H8z",
-  star: "M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z",
-  pin: "M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  city: "M2 22V11h5V6h6v5h2V2h7v20H2zm3-3h2v-2H5v2zm0-4h2v-2H5v2zm5 4h2v-2h-2v2zm0-4h2v-2h-2v2zm0-4h2V9h-2v2zm8 8h2v-2h-2v2zm0-4h2v-2h-2v2zm0-4h2V9h-2v2zm0-4h2V5h-2v2z",
+  hood: "M12 2.5 22.5 11H19v11h-5.5v-6.5h-3V22H5V11H1.5zM12 6.2 7 10.3V20h1.5v-6.5h7V20H17v-9.7z",
+  island: "M11.3 10.6C9.6 9.1 7 8.8 4.9 9.9 5.5 7.4 8 5.9 10.5 6.4 10.2 5 10.7 3.6 11.8 2.8c.4 1.6 1.5 2.7 2.9 3.1 1.8-1.5 4.4-1.6 6.3-.3-2.1.2-3.8 1.2-4.8 2.8 2.2.1 4 1.6 4.6 3.6-2-1.4-4.4-1.7-6.4-.9L14.5 18H20a2 2 0 0 1 2 2v2H2v-2a2 2 0 0 1 2-2h8.3z",
+  plane: "M21.5 16v-2.2L13.5 9V3.6a1.6 1.6 0 0 0-3.2 0V9l-8 4.8V16l8-2.5v5.2l-2.2 1.6V22l3.8-1.1 3.8 1.1v-1.7l-2.2-1.6v-5.2z",
+  tree: "M12 1.5a6.5 6.5 0 0 1 6.1 8.7A5.5 5.5 0 0 1 15.2 20H13.2v2.5h-2.4V20H8.8a5.5 5.5 0 0 1-2.9-9.8A6.5 6.5 0 0 1 12 1.5z",
+  poi: "M12 1.5 1.5 7v3h21V7zM3.5 11.5h3.2v7H3.5zm6.9 0h3.2v7h-3.2zm6.9 0h3.2v7h-3.2zM1.5 19.5h21v3h-21z",
+  story: "M4 2.5h16A2.5 2.5 0 0 1 22.5 5v10.5A2.5 2.5 0 0 1 20 18H9.5l-5.5 4.5V18A2.5 2.5 0 0 1 1.5 15.5V5A2.5 2.5 0 0 1 4 2.5zM10.6 5.5v6.5h2.8V5.5zm0 8v2.5h2.8v-2.5z",
+  pin: "M12 1.5a7.5 7.5 0 0 1 7.5 7.5c0 5.4-7.5 13.5-7.5 13.5S4.5 14.4 4.5 9A7.5 7.5 0 0 1 12 1.5zm0 4.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z",
 };
 
 export const GROUPS: { id: string; name: Txt }[] = [
@@ -39,13 +40,13 @@ export const GROUPS: { id: string; name: Txt }[] = [
 ];
 
 export const CATS: Category[] = [
-  { id: "city", group: "places", color: "#fffafa", icon: ICON.city, name: T("Towns", "Cidades"), about: T("Town on the official Leonida map.", "Cidade no mapa oficial de Leonida.") },
+  { id: "city", group: "places", color: "#ffffff", icon: ICON.city, name: T("Towns", "Cidades"), about: T("Town on the official Leonida map.", "Cidade no mapa oficial de Leonida.") },
   { id: "hood", group: "places", color: "#ffd6e0", icon: ICON.hood, name: T("Neighborhoods", "Bairros"), about: T("Neighborhood on the official Leonida map.", "Bairro no mapa oficial de Leonida.") },
   { id: "island", group: "places", color: "#ffe7a8", icon: ICON.island, name: T("Islands and keys", "Ilhas e keys"), about: T("Island on the official Leonida map.", "Ilha no mapa oficial de Leonida.") },
   { id: "airport", group: "landmarks", color: "#bfe3ff", icon: ICON.plane, name: T("Airports", "Aeroportos"), about: T("Airport or airfield on the official map.", "Aeroporto ou pista de pouso no mapa oficial.") },
-  { id: "nature", group: "landmarks", color: "#b7ecb0", icon: ICON.tree, name: T("Nature", "Natureza"), about: T("Park, lake or wild area on the official map.", "Parque, lago ou área selvagem no mapa oficial.") },
+  { id: "nature", group: "landmarks", color: "#9fe39a", icon: ICON.tree, name: T("Nature", "Natureza"), about: T("Park, lake or wild area on the official map.", "Parque, lago ou área selvagem no mapa oficial.") },
   { id: "poi", group: "landmarks", color: "#e0c8ff", icon: ICON.poi, name: T("Attractions", "Atrações"), about: T("Landmark named on the official map.", "Ponto marcado no mapa oficial.") },
-  { id: "story", group: "story", color: "#ffd27a", icon: ICON.star, name: T("Spots (approx.)", "Locais (aprox.)"), about: T("Revealed before launch. Exact spot not confirmed.", "Revelado antes do lançamento. Ponto exato não confirmado.") },
+  { id: "story", group: "story", color: "#ffd27a", icon: ICON.story, name: T("Spots (approx.)", "Locais (aprox.)"), about: T("Revealed before launch. Exact spot not confirmed.", "Revelado antes do lançamento. Ponto exato não confirmado.") },
   { id: "mine", group: "story", color: "#ffc2d0", icon: ICON.pin, name: T("My markers", "Meus marcadores"), about: T("Your own marker.", "Seu marcador.") },
 ];
 
