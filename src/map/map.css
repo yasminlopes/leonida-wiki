@@ -158,3 +158,22 @@
 @media (prefers-reduced-motion: reduce){
   .mg-side, .mg-right, .mg-tab{ transition: none }
 }
+
+/* open map additions */
+.mg-dlabel{ pointer-events: none; white-space: nowrap; font-family: var(--mg-cond); font-weight: 700; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: #fffafa; text-shadow: 0 0 3px #1b1420, 0 0 3px #1b1420, 1px 1px 0 #1b1420; opacity: .9 }
+.mg-shot{ display: block; width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin: 0 0 8px }
+.mg-where{ margin: 0 0 8px; font-size: 13px; opacity: .85 }
+.mg-ghead{ background: none; border: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer }
+.mg-ghead:hover{ color: var(--mg-title) }
+.mg-ic:empty{ width: 14px; height: 14px; border-radius: 50%; border-width: 1.5px }
+.mg-results small{ opacity: .7 }
+.mg-credit{ position: absolute; left: 50%; bottom: max(6px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 4; font-size: 11.5px; font-weight: 500;
+  background: rgba(27, 20, 32, .72); color: #fffafa; padding: 3px 10px; border-radius: 1000px; white-space: nowrap; text-decoration: none }
+.mg-credit:hover{ text-decoration: underline }
+@media (max-width: 760px){
+  .mg-credit{ font-size: 10px; left: 12px; bottom: 66px; transform: none }
+  .mg-credit-lead{ display: none }
+  .mg-dlabel{ font-size: 10.5px; letter-spacing: .8px }
+  .mg-cats{ grid-template-columns: minmax(0, 1fr) }
+}

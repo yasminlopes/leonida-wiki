@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { Lang } from "../content";
-import { store, useLang } from "../lib";
+import { useLang } from "../lib";
 
 // The wiki's own map pulls in MapLibre (~800 kB): load it only when its tab opens.
-const LeonidaMap = lazy(() => import("./LeonidaMap"));
+const OpenMap = lazy(() => import("./OpenMap"));
 
 // Official embed offered by Map Genie for this map (the "</>" button on their page).
 // It is their page running in a frame: their map, their data, their branding.
@@ -16,8 +16,8 @@ type Tab = "mapgenie" | "wiki";
 export default function MapPage({ setLang }: { setLang: (l: Lang) => void }) {
   const lang = useLang();
   const pt = lang === "pt";
-  // "Show on map" links from region pages only work on the wiki's own map, so open that tab for them.
-  const [tab, setTab] = useState<Tab>(() => (store.get<string | null>("leonida-focus", null) ? "wiki" : "mapgenie"));
+  // The wiki's own map opens first: it is the one the guides link to.
+  const [tab, setTab] = useState<Tab>("wiki");
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -30,8 +30,8 @@ export default function MapPage({ setLang }: { setLang: (l: Lang) => void }) {
       <header className="mapbar">
         <a className="mapbar-home" href="#main">{pt ? "Voltar ao wiki" : "Back to the wiki"}</a>
         <div className="mapbar-tabs" role="group" aria-label={pt ? "Qual mapa" : "Which map"}>
-          <button type="button" aria-pressed={tab === "mapgenie"} onClick={() => setTab("mapgenie")}>Map Genie</button>
           <button type="button" aria-pressed={tab === "wiki"} onClick={() => setTab("wiki")}>{pt ? "Mapa do wiki" : "Wiki map"}</button>
+          <button type="button" aria-pressed={tab === "mapgenie"} onClick={() => setTab("mapgenie")}>Map Genie</button>
         </div>
         {tab === "mapgenie" && (
           <a className="mapbar-credit" href={MAPGENIE_URL} target="_blank" rel="noopener noreferrer">
@@ -53,7 +53,7 @@ export default function MapPage({ setLang }: { setLang: (l: Lang) => void }) {
           />
         ) : (
           <Suspense fallback={<div className="map-wait">{pt ? "Abrindo o mapa..." : "Opening the map..."}</div>}>
-            <LeonidaMap setLang={setLang} />
+            <OpenMap setLang={setLang} />
           </Suspense>
         )}
       </div>
