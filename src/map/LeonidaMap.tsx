@@ -211,9 +211,12 @@ export default function LeonidaMap({ setLang }: { setLang: (l: Lang) => void }) 
     const map = mapRef.current;
     if (!map || !ready) return;
     const focus = store.get<string | null>("leonida-focus", null);
-    const r = focus ? REGIONS.find((x) => x.id === focus) : null;
+    // a link can point at one place (marker id) or at a whole region
+    const m = focus ? MARKERS.find((x) => x.id === focus) : null;
+    const r = focus && !m ? REGIONS.find((x) => x.id === focus) : null;
     if (focus) store.set("leonida-focus", null);
-    if (r) map.jumpTo({ center: toLngLat(r.x, r.y), zoom: 12.4 });
+    if (m) { map.jumpTo({ center: toLngLat(m.x, m.y), zoom: 13.2 }); setSel(m.id); }
+    else if (r) map.jumpTo({ center: toLngLat(r.x, r.y), zoom: 12.4 });
     else map.fitBounds([toLngLat(380, 3760), toLngLat(2700, 430)], { padding: padding(), animate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);

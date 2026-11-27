@@ -1,7 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { IMG, NAV, NOTE, PAGES, REPO_URL, T, type Block as BlockT, type Lang, type Page } from "./content";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { IMG, NAV, NOTE, PAGES, REPO_URL, wikiFile, type Txt, T, type Block as BlockT, type Lang, type Page } from "./content";
 import { LangCtx, PAGE_BY_ID, Photo, Rich, store, tr, useHashRoute, useLang } from "./lib";
+import Catalog, { Lightbox } from "./Catalog";
+import Checklist from "./Checklist";
 import MapPage from "./map/MapPage";
+
+// 800+ songs: load the radio data only when the music page opens.
+const RadioList = lazy(() => import("./RadioList"));
 import { CATS, MARKERS } from "./map/data";
 import { PEOPLE, PEOPLE_GROUPS } from "./people";
 
@@ -104,8 +109,25 @@ function Navbox() {
       {row(T("People", "Pessoas"), ["lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "all-characters", "cast"])}
       {row(T("Places", "Lugares"), ["leonida", "counties", "vice-city", "leonida-keys", "grassrivers", "port-gellhorn", "ambrosia", "mount-kalaga", "map"])}
       {row(T("Game", "Jogo"), ["gameplay", "music", "editions", "trailers", "reception", "history", "development", "faq"])}
-      {row(T("To do", "O que fazer"), ["missions", "side-missions", "random-events", "collectibles", "completion", "clothing", "safehouses", "cheats"])}
+      {row(T("To do", "O que fazer"), ["missions", "side-missions", "random-events", "collectibles", "completion", "platinum", "vehicles", "weapons", "clothing", "safehouses", "cheats"])}
       {row(T("World", "Mundo"), ["gangs", "law", "animals", "counties"])}
+    </div>
+  );
+}
+
+/* ---------------- small picture gallery ---------------- */
+function Gallery({ items }: { items: { img: string; cap: Txt }[] }) {
+  const lang = useLang();
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <div className="gal">
+      {items.map((it, i) => (
+        <button type="button" key={it.img} onClick={() => setOpen(i)}>
+          <span className="cat-pic"><Photo src={wikiFile(it.img, 480)} alt2={wikiFile(it.img)} fallback="" alt={tr(it.cap, lang)} /></span>
+          <span className="cat-sub">{tr(it.cap, lang)}</span>
+        </button>
+      ))}
+      {open !== null && <Lightbox title={tr(items[open].cap, lang)} images={[items[open].img]} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -162,6 +184,22 @@ function Block({ b }: { b: BlockT }) {
       </>
     );
   }
+  if (b.radio) return <Suspense fallback={<p className="lede">{lang === "pt" ? "Carregando as rádios..." : "Loading stations..."}</p>}><RadioList /></Suspense>;
+  if (b.givers) return (
+    <div className="cards givers">{b.givers.map((x) => (
+      <div className="card" key={x.name}>
+        <div className="av"><Photo src={x.img} fallback={x.name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()} alt={x.name} /></div>
+        <div>
+          <h4>{x.link ? <a href={"#" + x.link}>{x.name}</a> : x.name}</h4>
+          <p><b>{lang === "pt" ? "Onde: " : "Where: "}</b>{tr(x.where, lang)}</p>
+          <p className="by"><b>{lang === "pt" ? "Missões: " : "Missions: "}</b>{x.missions}</p>
+        </div>
+      </div>
+    ))}</div>
+  );
+  if (b.checklist) return <Checklist id={b.checklist} />;
+  if (b.catalog) return <Catalog id={b.catalog} />;
+  if (b.gallery) return <Gallery items={b.gallery} />;
   if (b.people) return (
     <>
       {PEOPLE_GROUPS.map((g) => {

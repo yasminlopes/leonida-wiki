@@ -37,6 +37,10 @@ export function Rich({ s }: { s: Text }) {
         if (p.startsWith("**")) return <b key={i}>{p.slice(2, -2)}</b>;
         if (p.startsWith("[[")) {
           const [id, label] = p.slice(2, -2).split("|");
+          if (id.startsWith("map:")) {
+            // opens the wiki map centred on that place
+            return <a key={i} className="maplink" href="#map" onClick={() => store.set("leonida-focus", id.slice(4))}>{label || id}</a>;
+          }
           return <a key={i} href={"#" + id}>{label || id}</a>;
         }
         return p;
@@ -45,12 +49,13 @@ export function Rich({ s }: { s: Text }) {
   );
 }
 
-/** Image from the GTA Wiki CDN; shows the fallback (initials) if it fails to load. */
-export function Photo({ src, fallback, ...rest }: ImgHTMLAttributes<HTMLImageElement> & { fallback: string }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  if (!src || failed) return <span className="fallback">{fallback}</span>;
-  return <img src={src} referrerPolicy="no-referrer" loading="lazy" decoding="async" onError={() => setFailed(true)} {...rest} />;
+/** Image served by gta.wiki. Tries `src`, then `alt2` (usually the original file), then shows the fallback text. */
+export function Photo({ src, alt2, fallback, ...rest }: ImgHTMLAttributes<HTMLImageElement> & { fallback: string; alt2?: string }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => setStep(0), [src]);
+  const url = step === 0 ? src : step === 1 ? alt2 : "";
+  if (!url) return <span className="fallback">{fallback}</span>;
+  return <img src={url} referrerPolicy="no-referrer" loading="lazy" decoding="async" onError={() => setStep((n) => (n === 0 && alt2 ? 1 : 2))} {...rest} />;
 }
 
 export function useHashRoute() {
