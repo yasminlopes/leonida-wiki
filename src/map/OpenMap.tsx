@@ -6,13 +6,18 @@ import { store, useLang } from "../lib";
 import { ANCHORS } from "./anchors";
 import "./map.css";
 
-// Base map, pins, screenshots and locations come from Open GTA 6 Map (fbritoferreira), CC BY 4.0.
+// Base map, pins, photos and locations come from Open GTA 6 Map (fbritoferreira), CC BY 4.0.
 const OPEN = "https://fbritoferreira.github.io/gta6";
 const OPEN_REPO = "https://github.com/fbritoferreira/gta6";
+const PINS = OPEN + "/icons/pins/";
+// photos are read from the repository itself, the same place the locations are synced from
+const SHOTS = "https://raw.githubusercontent.com/fbritoferreira/gta6/main/public/";
 const SIZE = 1024; // the map is a 1024-unit square; y grows downwards
 
-type Loc = { id: string; k: string; x: number; y: number; n: string; t: string; p?: string; d?: string; s?: string; a?: string };
-type Kind = { key: string; name: string; colour: string; group: string };
+type Loc = { id: string; c: string; x: number; y: number; n: string; p?: string; d?: string; s?: string; a?: string };
+type Cat = { key: string; en: string; pt: string; colour: string; pin?: string; alias?: string };
+type Group = { key: string; en: string; pt: string; cats: Cat[] };
+type Section = { key: string; en: string; pt: string; groups: Group[] };
 type District = { name: string; x: number; y: number };
 type Pin = { id: string; x: number; y: number; name: string };
 
@@ -30,21 +35,29 @@ const fromLngLat = (lng: number, lat: number) => ({
 });
 const SQUARE: [number, number, number, number] = [...toLngLat(0, SIZE), ...toLngLat(SIZE, 0)];
 
-const GROUP_PT: Record<string, string> = { Collectibles: "Colecionáveis", Activities: "Atividades", Crime: "Crime", Places: "Lugares", Other: "Outros" };
-const KIND_PT: Record<string, string> = {
-  flamingo: "Flamingos de cocaína", card: "Cartas colecionáveis", waink: "Scans do WAiNK", magazine: "Revistas, livros e quadrinhos",
-  underwater: "Descobertas submarinas", kenton: "Conjuntos do Kenton", playlist: "Playlists únicas", package: "Pacotes escondidos",
-  meteorite: "Meteoritos", treasure: "Tesouros", bottle: "Mensagens na garrafa", bookswap: "Trocas de livros", mural: "Murais 1010",
-  streetart: "Arte de rua Ahol", vehicle: "Veículos de destaque", meditation: "Pontos de meditação", hoop: "Tabelas de basquete",
-  bret: "Baralhos de caça do Bret", stunt: "Saltos acrobáticos", race: "Corridas", drone: "Corridas de drone", range: "Estandes de tiro",
-  arcade: "Fliperama, sinuca e minigolfe", bridge: "Voos por baixo de ponte", knife: "Voos de lado", basejump: "Saltos de paraquedas",
-  fishing: "Pontos de pesca", hunting: "Caça", event: "Eventos aleatórios", gang: "Operações de gangue", bank: "Bancos e cofres",
-  smash: "Arrombamentos de vitrine", store: "Lojas pra assaltar", fence: "Receptadores e Pay 'n' Spray", safe: "Cofres pequenos",
-  towatm: "Caixas rebocáveis", payday: "Financeiras", weapon: "Armas pelo mapa", safehouse: "Esconderijos", shop: "Lojas e serviços",
-  food: "Comida, bares e baladas", hotel: "Hotéis", transport: "Transporte", civic: "Polícia, hospitais e governo", leisure: "Lazer e esporte",
-  nature: "Natureza", building: "Prédios e pontos de referência", other: "Outros", mine: "Meus marcadores",
+const MINE: Cat = { key: "mine", en: "My markers", pt: "Meus marcadores", colour: "#ffc2d0" };
+/** Sections whose points count towards the progress bar. */
+const TRACKED = new Set(["collections", "activities"]);
+
+/** A pin for categories the source has no drawing for: the same badge-with-tail shape, with the category's initials. */
+function drawPin(colour: string, label: string): ImageData {
+  const cv = document.createElement("canvas");
+  cv.width = 56; cv.height = 64;
+  const g = cv.getContext("2d")!;
+  g.beginPath(); g.moveTo(20, 46); g.lineTo(28, 62); g.lineTo(36, 46); g.closePath();
+  g.fillStyle = "#1b1420"; g.fill();
+  g.beginPath(); g.roundRect(5, 3, 46, 46, 12);
+  g.fillStyle = "#1b1420"; g.fill();
+  g.lineWidth = 3.5; g.strokeStyle = colour; g.stroke();
+  g.fillStyle = colour; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `700 ${label.length > 1 ? 21 : 26}px Oswald, "Arial Narrow", sans-serif`;
+  g.fillText(label, 28, 27.5);
+  return g.getImageData(0, 0, 56, 64);
+}
+const initials = (name: string) => {
+  const w = name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/);
+  return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase();
 };
-const MINE: Kind = { key: "mine", name: "My markers", colour: "#ffc2d0", group: "Other" };
 
 function Glyph({ d }: { d: string }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
@@ -67,11 +80,12 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
   const mapRef = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
   const [locs, setLocs] = useState<Loc[]>([]);
-  const [kinds, setKinds] = useState<Kind[]>([]);
-  const [groups, setGroups] = useState<string[]>([]);
+  const [sections, setSections] = useState<Section[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState<Set<string>>(new Set());
+  const [shut, setShut] = useState<Set<string>>(new Set()); // collapsed sections of the panel
+  const [remember, setRemember] = useState(() => store.get<boolean>("leonida-remember", true));
   const [hideFound, setHideFound] = useState(false);
   const [night, setNight] = useState(false);
   const [leftOpen, setLeftOpen] = useState(() => window.innerWidth > 760);
@@ -80,17 +94,20 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
   const [pins, setPins] = useState<Pin[]>(() => store.get<Pin[]>("leonida-pins2", []));
   const [sel, setSel] = useState<string | null>(null);
   const [selPx, setSelPx] = useState<{ x: number; y: number } | null>(null);
+  const [copied, setCopied] = useState(false);
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState("");
   const addingRef = useRef(adding);
   const pinsLen = useRef(pins.length);
   const ptRef = useRef(pt);
+  const catRef = useRef<Record<string, Cat>>({});
   addingRef.current = adding;
   pinsLen.current = pins.length;
   ptRef.current = pt;
 
   useEffect(() => store.set("leonida-found", [...found]), [found]);
   useEffect(() => store.set("leonida-pins2", pins), [pins]);
+  useEffect(() => store.set("leonida-remember", remember), [remember]);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -98,28 +115,59 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
   }, []);
 
   // ---------- data ----------
+  const cats = useMemo(() => sections.flatMap((s) => s.groups.flatMap((g) => g.cats)), [sections]);
+  const catOf = useMemo(() => { const m: Record<string, Cat> = { mine: MINE }; for (const c of cats) m[c.key] = c; return m; }, [cats]);
+  catRef.current = catOf;
+  /** Categories a "kind:a,b" link asks for: a token is a category, a group, a section, or one of the older kind names. */
+  const resolve = useCallback((tokens: string[], secs: Section[]) => {
+    const out: string[] = [];
+    for (const s of secs) for (const g of s.groups) for (const c of g.cats) {
+      if (tokens.some((t) => t === c.key || t === c.alias || t === g.key || t === s.key)) out.push(c.key);
+    }
+    return out;
+  }, []);
+  // what the page was asked to show: a shared point (?p=id) or a link from a wiki page
+  const focusRef = useRef<string | null | undefined>(undefined);
+  if (focusRef.current === undefined) {
+    focusRef.current = new URLSearchParams(location.search).get("p") || store.get<string | null>("leonida-focus", null);
+    if (store.get<string | null>("leonida-focus", null)) store.set("leonida-focus", null);
+  }
+
+  // what a wiki link turned on is not what the reader chose: it is only kept once they change it themselves
+  const fromLink = useRef(false);
   useEffect(() => {
     const base = import.meta.env.BASE_URL + "openmap/";
     Promise.all(["locations", "categories", "districts"].map((f) => fetch(base + f + ".json").then((r) => { if (!r.ok) throw new Error(f); return r.json(); })))
       .then((got) => {
-        const [l, c, d] = got as [Loc[], { groups: string[]; kinds: Kind[] }, District[]];
-        setLocs(l); setKinds(c.kinds); setGroups(c.groups); setDistricts(d);
-        // what the page was asked to show: one category, one place, or the collectibles by default
-        const focus = store.get<string | null>("leonida-focus", null);
-        const kindFocus = focus?.startsWith("kind:") ? focus.slice(5).split(",") : null;
-        setActive(new Set(kindFocus ?? c.kinds.filter((k) => k.group === "Collectibles").map((k) => k.key)));
+        const [l, c, d] = got as [Loc[], { sections: Section[] }, District[]];
+        setLocs(l); setSections(c.sections); setDistricts(d);
+        const focus = focusRef.current;
+        const asked = focus?.startsWith("kind:") ? resolve(focus.slice(5).split(","), c.sections) : [];
+        const saved = store.get<string[] | null>("leonida-cats", null);
+        // a link wins; then what was on last time; then the collectibles
+        if (asked.length) { fromLink.current = true; setActive(new Set(asked)); }
+        else if (store.get<boolean>("leonida-remember", true) && saved) setActive(new Set(saved));
+        else setActive(new Set(resolve(["collections"], c.sections)));
       })
       .catch(() => setFailed(true));
-  }, []);
+  }, [resolve]);
+  useEffect(() => {
+    if (!sections.length) return;
+    if (fromLink.current) { fromLink.current = false; return; }
+    if (remember) store.set("leonida-cats", [...active]);
+  }, [active, remember, sections]);
 
-  const kindOf = useMemo(() => { const m: Record<string, Kind> = { mine: MINE }; for (const k of kinds) m[k.key] = k; return m; }, [kinds]);
-  const all: Loc[] = useMemo(() => locs.concat(pins.map((p) => ({ id: p.id, k: "mine", x: p.x, y: p.y, n: p.name, t: "" }))), [locs, pins]);
+  const all: Loc[] = useMemo(() => locs.concat(pins.map((p) => ({ id: p.id, c: "mine", x: p.x, y: p.y, n: p.name }))), [locs, pins]);
   const byId = useMemo(() => Object.fromEntries(all.map((m) => [m.id, m])), [all]);
-  const countOf = useMemo(() => { const c: Record<string, number> = {}; for (const m of all) c[m.k] = (c[m.k] || 0) + 1; return c; }, [all]);
-  const foundOf = useMemo(() => { const c: Record<string, number> = {}; for (const m of all) if (found.has(m.id)) c[m.k] = (c[m.k] || 0) + 1; return c; }, [all, found]);
-  const trackable = useMemo(() => locs.filter((l) => { const g = kindOf[l.k]?.group; return g === "Collectibles" || g === "Activities"; }), [locs, kindOf]);
-  const doneCount = trackable.filter((l) => found.has(l.id)).length;
-  const kindName = (k: Kind) => (pt ? KIND_PT[k.key] ?? k.name : k.name);
+  const countOf = useMemo(() => { const c: Record<string, number> = {}; for (const m of all) c[m.c] = (c[m.c] || 0) + 1; return c; }, [all]);
+  const foundOf = useMemo(() => { const c: Record<string, number> = {}; for (const m of all) if (found.has(m.id)) c[m.c] = (c[m.c] || 0) + 1; return c; }, [all, found]);
+  const progress = useMemo(() => sections.filter((s) => TRACKED.has(s.key)).map((s) => {
+    const keys = s.groups.flatMap((g) => g.cats.map((c) => c.key));
+    return { s, total: keys.reduce((n, k) => n + (countOf[k] || 0), 0), done: keys.reduce((n, k) => n + (foundOf[k] || 0), 0) };
+  }), [sections, countOf, foundOf]);
+  const total = progress.reduce((n, p) => n + p.total, 0), doneCount = progress.reduce((n, p) => n + p.done, 0);
+  const name = (c: { en: string; pt: string }) => (pt ? c.pt : c.en);
+  const num = (n: number) => n.toLocaleString(pt ? "pt-BR" : "en-US");
 
   // ---------- map ----------
   useEffect(() => {
@@ -158,12 +206,18 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
     map.scrollZoom.setWheelZoomRate(1 / 150);
     mapRef.current = map;
 
-    // pins are loaded the first time a location needs them
+    // Pins are made the first time a location needs them: "pin-<type>" is a drawing from the source,
+    // "pin-~<category>" one we draw ourselves for a category the source has no drawing for.
     const asked = new Set<string>();
     map.on("styleimagemissing", (e) => {
       if (!e.id.startsWith("pin-") || asked.has(e.id)) return;
       asked.add(e.id);
-      map.loadImage(`${OPEN}/icons/pins/${e.id.slice(4)}.webp`).then((img) => { if (!map.hasImage(e.id)) map.addImage(e.id, img.data, { pixelRatio: 2 }); }).catch(() => {});
+      if (e.id.startsWith("pin-~")) {
+        const c = catRef.current[e.id.slice(5)] ?? MINE;
+        map.addImage(e.id, drawPin(c.colour, c.key === "mine" ? "★" : initials(c.en)), { pixelRatio: 2 });
+        return;
+      }
+      map.loadImage(`${PINS}${e.id.slice(4)}.webp`).then((img) => { if (!map.hasImage(e.id)) map.addImage(e.id, img.data, { pixelRatio: 2 }); }).catch(() => {});
     });
 
     // points go in as soon as the style is ready, without waiting for the map tiles
@@ -173,21 +227,26 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
       map.addLayer({
         id: "dots", type: "circle", source: "pts",
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2.2, 8, 4.5, 10, 6],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2.2, 8, 4, 10, 5],
           "circle-color": ["get", "c"], "circle-stroke-color": "#1b1420", "circle-stroke-width": 1, "circle-opacity": dim, "circle-stroke-opacity": dim,
         },
       });
       map.addLayer({
-        id: "pins", type: "symbol", source: "pts", filter: ["has", "p"], minzoom: 7,
+        id: "pins", type: "symbol", source: "pts", minzoom: 5.5,
         layout: {
           "icon-image": ["concat", "pin-", ["get", "p"]], "icon-anchor": "bottom",
-          "icon-size": ["interpolate", ["linear"], ["zoom"], 7, 0.85, 9, 1.2, 11, 1.45],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 5.5, 0.55, 7, 0.85, 9, 1.2, 11, 1.45],
           "icon-allow-overlap": true, "icon-ignore-placement": true,
         },
         paint: { "icon-opacity": dim },
       });
       setReady(true);
     });
+
+    // district names grow with the zoom, as on a printed map
+    const label = () => boxRef.current?.style.setProperty("--mg-label", Math.round(Math.min(46, Math.max(11, 11 + (map.getZoom() - 3.5) * 6.5))) + "px");
+    map.on("zoom", label);
+    label();
 
     map.on("click", (e: MapMouseEvent) => {
       const hit = map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 28]], { layers: ["pins", "dots"] })[0];
@@ -222,13 +281,13 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
     const map = mapRef.current;
     if (!map || !ready || locs.length === 0 || placed.current) return;
     placed.current = true;
-    const focus = store.get<string | null>("leonida-focus", null);
-    if (focus) store.set("leonida-focus", null);
+    const focus = focusRef.current;
     const anchor = focus ? ANCHORS[focus] : null;
     const one = focus ? locs.find((l) => l.id === focus) : null;
-    if (one) { map.jumpTo({ center: toLngLat(one.x, one.y), zoom: 9.5 }); setActive((s) => new Set(s).add(one.k)); setSel(one.id); return; }
+    if (one) { map.jumpTo({ center: toLngLat(one.x, one.y), zoom: 9.5 }); setActive((s) => new Set(s).add(one.c)); setSel(one.id); return; }
     if (anchor) { map.jumpTo({ center: toLngLat(anchor[0], anchor[1]), zoom: 8.3 }); return; }
-    const set = focus?.startsWith("kind:") ? locs.filter((l) => focus.slice(5).split(",").includes(l.k)) : locs;
+    const asked = focus?.startsWith("kind:") ? new Set(resolve(focus.slice(5).split(","), sections)) : null;
+    const set = asked?.size ? locs.filter((l) => asked.has(l.c)) : locs;
     const xs = set.map((l) => l.x), ys = set.map((l) => l.y);
     map.fitBounds([toLngLat(Math.min(...xs), Math.max(...ys)), toLngLat(Math.max(...xs), Math.min(...ys))], { padding: padding(), animate: false, maxZoom: 9 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -252,13 +311,16 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
     if (!map || !ready) return;
     (map.getSource("pts") as GeoJSONSource).setData({
       type: "FeatureCollection",
-      features: all.map((m) => ({
-        type: "Feature",
-        properties: { id: m.id, k: m.k, c: kindOf[m.k]?.colour ?? "#fffafa", ...(m.p ? { p: m.p } : {}) },
-        geometry: { type: "Point", coordinates: toLngLat(m.x, m.y) },
-      })),
+      features: all.map((m) => {
+        const c = catOf[m.c];
+        return {
+          type: "Feature",
+          properties: { id: m.id, k: m.c, c: c?.colour ?? "#fffafa", p: m.p ?? c?.pin ?? "~" + m.c },
+          geometry: { type: "Point", coordinates: toLngLat(m.x, m.y) },
+        };
+      }),
     });
-  }, [all, kindOf, ready]);
+  }, [all, catOf, ready]);
 
   const stateDone = useRef(new Set<string>());
   useEffect(() => {
@@ -267,7 +329,7 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
     const f: maplibregl.ExpressionSpecification[] = [["in", ["get", "k"], ["literal", [...active]]]];
     if (hideFound) f.push(["!", ["in", ["get", "id"], ["literal", [...found]]]]);
     map.setFilter("dots", ["all", ...f]);
-    map.setFilter("pins", ["all", ["has", "p"], ...f]);
+    map.setFilter("pins", ["all", ...f]);
     for (const id of stateDone.current) if (!found.has(id)) map.setFeatureState({ source: "pts", id }, { found: false });
     for (const id of found) map.setFeatureState({ source: "pts", id }, { found: true });
     stateDone.current = new Set(found);
@@ -282,6 +344,7 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
   }, [night, ready]);
 
   const selM = sel ? byId[sel] : undefined;
+  useEffect(() => setCopied(false), [sel]);
   // bring a freshly opened point to where its card fits: clear of the panels, with room above it
   useEffect(() => {
     const map = mapRef.current;
@@ -290,7 +353,7 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
     const p = map.project(toLngLat(m.x, m.y));
     const box = map.getContainer().getBoundingClientRect();
     const pad = padding();
-    const need = Math.min(460, box.height - 90);
+    const need = Math.min(480, box.height - 90);
     const tx = Math.min(Math.max(p.x, pad.left + 190), Math.max(pad.left + 190, box.width - pad.right - 190));
     const ty = Math.min(Math.max(p.y, need), box.height - 40);
     if (Math.abs(tx - p.x) > 2 || Math.abs(ty - p.y) > 2) map.panBy([p.x - tx, p.y - ty], { duration: 350 });
@@ -315,34 +378,47 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
   };
   const toggleSet = (setter: typeof setActive, id: string) =>
     setter((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggleMany = (keys: string[]) => setActive((s) => {
+    const n = new Set(s); const allOn = keys.every((k) => n.has(k));
+    for (const k of keys) { if (allOn) n.delete(k); else n.add(k); }
+    return n;
+  });
   const v = q.trim().toLowerCase();
-  const results = v ? all.filter((m) => (m.n + " " + m.t + " " + (m.a || "")).toLowerCase().includes(v)).slice(0, 12) : [];
+  const results = v ? all.filter((m) => { const c = catOf[m.c]; return (m.n + " " + (c ? c.en + " " + c.pt : "") + " " + (m.a || "")).toLowerCase().includes(v); }).slice(0, 12) : [];
   const fullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
-  const shownKinds = kinds.filter((k) => (countOf[k.key] || 0) > 0).concat(pins.length ? [MINE] : []);
+  const share = (id: string) => {
+    const url = `${location.origin}${location.pathname}?p=${encodeURIComponent(id)}#map`;
+    navigator.clipboard?.writeText(url).then(() => setCopied(true)).catch(() => {});
+  };
+  const icon = (c: Cat | undefined) => c?.pin
+    ? <img className="mg-pinic" src={`${PINS}${c.pin}.webp`} alt="" loading="lazy" />
+    : <span className="mg-ic" style={{ background: c?.colour }} />;
+  const allKeys = cats.map((c) => c.key).concat(pins.length ? ["mine"] : []);
+  const selCat = selM ? catOf[selM.c] : undefined;
 
   return (
     <div className={"mg" + (night ? " night" : "")}>
       <div ref={boxRef} className={"mg-view" + (adding ? " adding" : "")} />
 
-      {selM && selPx && active.has(selM.k) && (
+      {selM && selPx && active.has(selM.c) && (
         <div className="mg-popwrap" style={{ left: selPx.x, top: selPx.y }}>
           <div className="mg-pop">
             <button type="button" className="mg-x" aria-label={pt ? "Fechar" : "Close"} onClick={() => setSel(null)}>×</button>
-            <div className="mg-pc"><span className="mg-ic" style={{ background: kindOf[selM.k]?.colour }} />{kindOf[selM.k] ? kindName(kindOf[selM.k]) : ""}</div>
-            {selM.k === "mine" ? (
+            <div className="mg-pc">{icon(selCat)}{selCat ? name(selCat) : ""}</div>
+            {selM.c === "mine" ? (
               <>
                 <h3>{selM.n}</h3>
                 <input id={"pin-name-" + selM.id} type="text" value={selM.n} aria-label={pt ? "Nome do marcador" : "Marker name"}
-                  onChange={(e) => { const name = e.target.value; setPins((p) => p.map((x) => (x.id === selM.id ? { ...x, name } : x))); }} />
+                  onChange={(e) => { const value = e.target.value; setPins((p) => p.map((x) => (x.id === selM.id ? { ...x, name: value } : x))); }} />
               </>
             ) : (
               <>
                 <h3>{selM.n}</h3>
-                {(selM.t !== selM.n || selM.a) && <p className="mg-where">{[selM.t !== selM.n ? selM.t : "", selM.a].filter(Boolean).join(" · ")}</p>}
-                {selM.s && <img className="mg-shot" src={`${OPEN}/${selM.s}`} alt="" loading="lazy" />}
+                {selM.a && <p className="mg-where">{selM.a}</p>}
+                {selM.s && <img className="mg-shot" src={SHOTS + selM.s} alt="" loading="lazy" />}
                 {selM.d && <p>{selM.d}</p>}
               </>
             )}
@@ -350,9 +426,9 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
               <button type="button" className={"mg-pill" + (found.has(selM.id) ? " on" : "")} onClick={() => toggleSet(setFound, selM.id)}>
                 {found.has(selM.id) ? (pt ? "Encontrado" : "Found") : (pt ? "Marcar como encontrado" : "Mark as found")}
               </button>
-              {selM.k === "mine" && (
-                <button type="button" className="mg-link" onClick={() => { setPins((p) => p.filter((x) => x.id !== selM.id)); setSel(null); }}>{pt ? "Remover" : "Remove"}</button>
-              )}
+              {selM.c === "mine"
+                ? <button type="button" className="mg-link" onClick={() => { setPins((p) => p.filter((x) => x.id !== selM.id)); setSel(null); }}>{pt ? "Remover" : "Remove"}</button>
+                : <button type="button" className="mg-link" onClick={() => share(selM.id)}>{copied ? (pt ? "Link copiado" : "Link copied") : (pt ? "Copiar link" : "Copy link")}</button>}
             </div>
           </div>
         </div>
@@ -375,7 +451,7 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
             </span>
           </div>
           <div className="mg-two">
-            <button type="button" className="mg-pill" onClick={() => setActive(new Set(shownKinds.map((k) => k.key)))}>{pt ? "Mostrar tudo" : "Show All"}</button>
+            <button type="button" className="mg-pill" onClick={() => setActive(new Set(allKeys))}>{pt ? "Mostrar tudo" : "Show All"}</button>
             <button type="button" className="mg-pill" onClick={() => setActive(new Set())}>{pt ? "Esconder tudo" : "Hide All"}</button>
           </div>
           <div className="mg-search">
@@ -388,45 +464,66 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
               {results.length === 0 && <li className="none">{pt ? "Nada encontrado" : "Nothing found"}</li>}
               {results.map((m) => (
                 <li key={m.id}>
-                  <button type="button" onClick={() => { setActive((s) => new Set(s).add(m.k)); setSel(m.id); flyTo(m.x, m.y, 9.5, true); setQ(""); }}>
-                    <span className="mg-ic" style={{ background: kindOf[m.k]?.colour }} />
-                    <span>{m.n}{m.a ? <small> · {m.a}</small> : null}</span>
+                  <button type="button" onClick={() => { setActive((s) => new Set(s).add(m.c)); setSel(m.id); flyTo(m.x, m.y, 9.5, true); setQ(""); }}>
+                    {icon(catOf[m.c])}
+                    <span>{m.n}<small> · {catOf[m.c] ? name(catOf[m.c]) : ""}{m.a ? " · " + m.a : ""}</small></span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
 
-          {groups.map((g) => {
-            const list = shownKinds.filter((k) => k.group === g);
-            if (list.length === 0) return null;
+          {sections.map((s) => {
+            const open = !shut.has(s.key);
             return (
-              <div className="mg-group" key={g}>
-                <h3>
-                  <button type="button" className="mg-ghead" onClick={() => setActive((s) => {
-                    const n = new Set(s); const allOn = list.every((k) => n.has(k.key));
-                    for (const k of list) { if (allOn) n.delete(k.key); else n.add(k.key); }
-                    return n;
-                  })}>{pt ? GROUP_PT[g] ?? g : g}</button>
-                </h3>
-                <div className="mg-cats">
-                  {list.map((k) => (
-                    <button key={k.key} type="button" className={"mg-cat" + (active.has(k.key) ? "" : " off")} aria-pressed={active.has(k.key)} onClick={() => toggleSet(setActive, k.key)}>
-                      <span className="mg-ic" style={{ background: k.colour }} />
-                      <span className="mg-cname">{kindName(k)}</span>
-                      <span className="mg-count">{foundOf[k.key] ? `${foundOf[k.key]}/` : ""}{countOf[k.key]}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <section key={s.key}>
+                <h2 className={"mg-section" + (open ? "" : " shut")}>
+                  <button type="button" aria-expanded={open} onClick={() => toggleSet(setShut, s.key)}>{name(s)}</button>
+                </h2>
+                {open && s.groups.map((g) => (
+                  <div className="mg-group" key={g.key}>
+                    <h3><button type="button" className="mg-ghead" onClick={() => toggleMany(g.cats.map((c) => c.key))}>{name(g)}</button></h3>
+                    <div className="mg-cats">
+                      {g.cats.map((c) => (
+                        <button key={c.key} type="button" className={"mg-cat" + (active.has(c.key) ? "" : " off")} aria-pressed={active.has(c.key)}
+                          title={name(c)} onClick={() => toggleSet(setActive, c.key)}>
+                          {icon(c)}
+                          <span className="mg-cname">{name(c)}</span>
+                          <span className="mg-count">{foundOf[c.key] ? `${foundOf[c.key]}/` : ""}{countOf[c.key] || 0}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </section>
             );
           })}
 
-          <h2 className="mg-section">{pt ? "Regiões" : "Districts"}</h2>
+          {pins.length > 0 && (
+            <div className="mg-group mg-mine">
+              <div className="mg-cats">
+                <button type="button" className={"mg-cat" + (active.has("mine") ? "" : " off")} aria-pressed={active.has("mine")} onClick={() => toggleSet(setActive, "mine")}>
+                  {icon(MINE)}<span className="mg-cname">{name(MINE)}</span><span className="mg-count">{pins.length}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <h2 className="mg-section plain">{pt ? "Regiões" : "Districts"}</h2>
           <div className="mg-group">
             <div className="mg-cats">
               {districts.map((d) => (
                 <button key={d.name} type="button" className="mg-cat" onClick={() => flyTo(d.x, d.y, 8.3)}><span className="mg-cname">{d.name}</span></button>
+              ))}
+            </div>
+          </div>
+
+          <h2 className="mg-section plain">{pt ? "No wiki" : "On the wiki"}</h2>
+          <div className="mg-group">
+            <div className="mg-cats">
+              {([["animals", "Animals", "Animais"], ["vehicles", "Vehicles", "Veículos"], ["weapons", "Weapons", "Armas"], ["collectibles", "Collectibles", "Colecionáveis"],
+                ["platinum", "Platinum guide", "Guia da platina"], ["completion", "100% checklist", "Lista dos 100%"]] as const).map(([id, en, p]) => (
+                <a key={id} className="mg-cat" href={"#" + id}><span className="mg-cname">{pt ? p : en}</span></a>
               ))}
             </div>
           </div>
@@ -442,8 +539,9 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
       <aside className={"mg-right" + (rightOpen ? "" : " closed")} aria-label={pt ? "Progresso" : "Progress"}>
         <div className="mg-ptitle">{pt ? "Progresso" : "Progress Tracker"}</div>
         <div className="mg-prog">
-          <div className="mg-bar"><i style={{ width: (trackable.length ? (doneCount / trackable.length) * 100 : 0) + "%" }} /></div>
-          <span>{doneCount} / {trackable.length} {pt ? "encontrados" : "found"}</span>
+          <div className="mg-bar"><i style={{ width: (total ? (doneCount / total) * 100 : 0) + "%" }} /></div>
+          <span>{num(doneCount)} / {num(total)} {pt ? "encontrados" : "found"}</span>
+          {progress.map((p) => <span key={p.s.key} className="mg-progline">{name(p.s)}<b>{num(p.done)} / {num(p.total)}</b></span>)}
         </div>
         <button type="button" className="mg-pill primary" aria-pressed={adding} onClick={() => setAdding((a) => !a)}>
           {adding ? (pt ? "Cancelar marcador" : "Cancel marker") : (pt ? "Adicionar marcador" : "Add marker")}
@@ -451,10 +549,14 @@ export default function OpenMap({ setLang }: { setLang: (l: Lang) => void }) {
         <button type="button" className="mg-pill" aria-pressed={hideFound} onClick={() => setHideFound((h) => !h)}>
           {hideFound ? (pt ? "Mostrar encontrados" : "Show found") : (pt ? "Esconder encontrados" : "Hide found")}
         </button>
+        <label className="mg-check">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          {pt ? "Lembrar categorias ligadas" : "Remember selected categories"}
+        </label>
         <ul className="mg-list">
           <li>{pt ? "Clique num ponto pra ver o que é" : "Click a point to see what it is"}</li>
           <li>{pt ? "Marque o que já achou" : "Mark what you have found"}</li>
-          <li>{pt ? "Ligue e desligue categorias no painel" : "Turn categories on and off in the panel"}</li>
+          <li>{pt ? "Copie o link de um ponto pra mandar pra alguém" : "Copy a point's link to send to someone"}</li>
         </ul>
       </aside>
       <button type="button" className={"mg-tab right" + (rightOpen ? "" : " closed")} aria-label={rightOpen ? (pt ? "Fechar progresso" : "Close progress") : (pt ? "Abrir progresso" : "Open progress")} onClick={() => setRightOpen((o) => !o)}>

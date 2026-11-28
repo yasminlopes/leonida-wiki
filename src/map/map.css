@@ -92,6 +92,14 @@
 .mg-section{ display: flex; align-items: center; gap: 10px; margin: 24px 0 0; padding: 0 0 4.8px; border: 0; font-family: var(--mg-body); font-weight: 500; font-size: 22px; line-height: 28px;
   letter-spacing: 0; text-transform: none; color: var(--mg-ink) }
 .mg-section::before{ content: ""; width: 10px; height: 2px; background: currentColor }
+.mg-section.shut::after{ content: ""; width: 2px; height: 10px; background: currentColor; position: absolute; margin-left: 4px }
+.mg-section{ position: relative }
+.mg-section.plain::before{ display: none }
+.mg-section button{ background: none; border: 0; padding: 0; text-align: left; flex: 1 1 auto }
+.mg-section button:hover{ color: var(--mg-title) }
+.mg-pinic{ width: 18px; height: 20.5px; object-fit: contain; flex: none }
+.mg-mine{ margin-top: 14px }
+a.mg-cat{ text-decoration: none }
 .mg-group{ margin: 0 0 14px }
 .mg-group h3{ margin: 0 0 2.2px; font-family: var(--mg-cond); font-weight: 700; font-size: 18px; line-height: 23.4px; letter-spacing: .36px; text-transform: uppercase; color: var(--mg-head) }
 .mg-cats{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px }
@@ -116,6 +124,10 @@
 .mg-bar{ height: 8px; border-radius: 1000px; background: rgba(15, 12, 26, .25); overflow: hidden }
 .mg-bar i{ display: block; height: 100%; border-radius: 1000px; background: var(--mg-pink) }
 .mg-feat{ margin: 30px 0 9.6px 10px; font-family: var(--mg-cond); font-weight: 700; font-size: 22px; line-height: 28px; letter-spacing: .4px; text-transform: uppercase }
+.mg-progline{ display: flex; justify-content: space-between; gap: 10px; opacity: .9 }
+.mg-progline b{ font-weight: 500; font-variant-numeric: tabular-nums }
+.mg-check{ display: flex; align-items: center; gap: 8px; margin: 8px 0 0 6px; font-size: 13.5px; cursor: pointer }
+.mg-check input{ width: 16px; height: 16px; accent-color: var(--mg-pink); margin: 0 }
 .mg-list{ list-style: none; margin: 0 0 0 10px; padding: 0; font-size: 14.4px; line-height: 21.6px; display: grid; gap: 2px }
 .mg-list li::before{ content: "• " }
 
@@ -160,7 +172,7 @@
 }
 
 /* open map additions */
-.mg-dlabel{ pointer-events: none; white-space: nowrap; font-family: var(--mg-cond); font-weight: 700; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase;
+.mg-dlabel{ pointer-events: none; white-space: nowrap; font-family: var(--mg-cond); font-weight: 700; font-size: var(--mg-label, 15px); letter-spacing: 1.5px; text-transform: uppercase;
   color: #fffafa; text-shadow: 0 0 3px #1b1420, 0 0 3px #1b1420, 1px 1px 0 #1b1420; opacity: .9 }
 .mg-shot{ display: block; width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin: 0 0 8px }
 .mg-where{ margin: 0 0 8px; font-size: 13px; opacity: .85 }
@@ -174,6 +186,6 @@
 @media (max-width: 760px){
   .mg-credit{ font-size: 10px; left: 12px; bottom: 66px; transform: none }
   .mg-credit-lead{ display: none }
-  .mg-dlabel{ font-size: 10.5px; letter-spacing: .8px }
+  .mg-dlabel{ font-size: calc(var(--mg-label, 15px) * .8); letter-spacing: .8px }
   .mg-cats{ grid-template-columns: minmax(0, 1fr) }
 }
