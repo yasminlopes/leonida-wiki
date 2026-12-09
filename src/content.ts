@@ -23,8 +23,8 @@ export type Block = {
   checklist?: string;
   /** Picture grid with filter and enlarge, from src/catalogs. */
   catalog?: string;
-  /** A few pictures with captions. */
-  gallery?: { img: string; cap: Txt }[];
+  /** A few pictures with captions. `whole` shows the picture uncropped, for icons. */
+  gallery?: { img: string; cap: Txt; whole?: boolean }[];
   /** Side mission givers: portrait, where to find them and their missions. */
   givers?: { name: string; img: string; where: Txt; missions: string; link?: string }[];
 };
@@ -406,8 +406,8 @@ export const PAGES: Page[] = [
     { p: T("Jason and Lucia's relationship is a system of its own. Going on dates and doing activities together shapes how close they are, and that decides whether they end up as a real couple or only as partners in crime.",
            "O relacionamento de Jason e Lucia é um sistema à parte. Sair juntos e fazer atividades em dupla muda o quanto eles são próximos, e isso decide se os dois terminam como casal de verdade ou só como parceiros de crime.") },
     { h: T("Criminal profile", "Perfil criminal") },
-    { p: T("Each protagonist builds a criminal profile. How serious and how professional their crimes are changes the way the world and the story characters treat each of them.",
-           "Cada protagonista constrói um perfil criminal. A gravidade dos crimes e o quanto eles são feitos com profissionalismo mudam o jeito que o mundo e os personagens da história tratam cada um.") },
+    { p: T("Each protagonist builds a criminal profile. How serious and how professional their crimes are changes the way the world and the story characters treat each of them. There are five levels, from Professional to Irredeemable, and killing gang enemies never takes you past the second. See [[criminal-profile|Criminal profile]].",
+           "Cada protagonista constrói um perfil criminal. A gravidade dos crimes e o quanto eles são feitos com profissionalismo mudam o jeito que o mundo e os personagens da história tratam cada um. São cinco níveis, de Profissional a Irremediável, e matar inimigo de gangue nunca te leva além do segundo. Veja [[criminal-profile|Perfil criminal]].") },
     { h: T("Wanted level", "Nível de procurado") },
     { p: T("The wanted level goes from one to six stars, bringing back the sixth star. A crime only counts if someone sees it or an alarm goes off. The police then search an area drawn on the minimap, and a heat indicator shows how much attention you are drawing, so escaping takes planning.",
            "O nível de procurado vai de uma a seis estrelas, com a volta da sexta estrela. Um crime só conta se alguém vir ou se um alarme disparar. A polícia então vasculha uma área desenhada no minimapa, e um indicador de calor mostra o quanto você está chamando atenção, então fugir pede planejamento.") },
@@ -426,6 +426,79 @@ export const PAGES: Page[] = [
     { h: T("What to do", "O que fazer") },
     { p: T("Beyond the [[missions|main missions]], there are [[side-missions|side missions]], [[random-events|random events]], [[collectibles|collectibles]] and a long [[completion|100% checklist]] with bank jobs, races, stunts and more.", "Além das [[missions|missões principais]], tem [[side-missions|missões secundárias]], [[random-events|eventos aleatórios]], [[collectibles|colecionáveis]] e uma longa [[completion|lista dos 100%]], com assaltos a banco, corridas, acrobacias e mais.") },
     { stub: [EXPAND, T("Heists, properties and businesses will get their own pages.", "Assaltos, propriedades e negócios vão ganhar páginas próprias.")] },
+  ] },
+
+  { id: "criminal-profile", title: T("Criminal profile", "Perfil criminal"), body: [
+    { lede: T("Professional is the quiet one, Hardened goes in shooting, Violent finishes off people who are already down, and Psycho kills civilians and police for no reason.",
+              "Profissional é quem age na surdina, Hostil chega atirando, Brutal mata quem já está caído e Psicopata mata civil e policial sem motivo.") },
+    { p: T("The criminal profile is how the game reads the way you play. [[lucia|Lucia]] and [[jason|Jason]] each have their own, shown by a small devil face at the right of the screen and in the pause menu, next to the character's other stats. It does not judge right or wrong: it records what kind of criminal each of them is becoming.",
+           "O perfil criminal é o jeito do jogo ler como você joga. [[lucia|Lucia]] e [[jason|Jason]] têm um cada, mostrado por um diabinho no lado direito da tela e no menu de pausa, junto das outras estatísticas do personagem. Ele não julga certo ou errado: registra que tipo de criminoso cada um está virando.") },
+    { gallery: [
+      { img: "OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia04.png", cap: T("Jason and Lucia on a job", "Jason e Lucia em um trabalho") },
+      { img: "CriminalProfile-GTAVI-AnExtendedLook-HUDIconDevilHorns1.png", cap: T("Professional icon", "Ícone do Profissional"), whole: true },
+      { img: "CriminalProfile-GTAVI-AnExtendedLook-HUDIconDevilHorns2.png", cap: T("Hardened icon", "Ícone do Hostil"), whole: true },
+      { img: "CriminalProfile-GTAVI-AnExtendedLook-HUDIconPurpleDevil.png", cap: T("Violent icon", "Ícone do Brutal"), whole: true },
+    ] },
+    { h: T("The five levels", "Os cinco níveis") },
+    { table: { head: [T("Level", "Nível"), T("In the Brazilian version", "Em inglês"), T("Play style", "Estilo de jogo"), T("What leads there", "O que leva até lá")], rows: [
+      [T("**Professional**", "**Profissional**"), T("Profissional", "Professional"),
+       T("Quiet and controlled, with only the force the job needs.", "Discreto e controlado, só com a força que o trabalho pede."),
+       T("Robberies where nobody dies, nobody fights back and nobody notices you.", "Assalto em que ninguém morre, ninguém reage e ninguém te percebe.")],
+      [T("**Hardened**", "**Hostil**"), T("Hostil", "Hardened"),
+       T("Goes in shooting, whether loud or stealthy.", "Chega atirando, no barulho ou na furtividade."),
+       T("Killing armed enemies, such as gang members.", "Matar inimigos armados, como membros de gangue.")],
+      [T("**Violent**", "**Brutal**"), T("Brutal", "Violent"),
+       T("Finishes off people who are already out of the fight.", "Mata quem já está fora da briga."),
+       T("Killing someone after knocking them out, killing police, attacking civilians who are running away.", "Matar alguém depois de nocautear, matar policial, atacar civil que já está fugindo.")],
+      [T("**Psycho**", "**Psicopata**"), T("Psicopata", "Psycho"),
+       T("Kills for no reason.", "Mata sem motivo."),
+       T("Shooting random civilians, hurting defenceless animals, beating or shooting a dead body.", "Atirar em civil qualquer na rua, ferir animal indefeso, bater ou atirar em quem já morreu.")],
+      [T("**Irredeemable**", "**Irremediável**"), T("Irremediável", "Irredeemable"),
+       T("The point of no return.", "O ponto sem volta."),
+       T("Carrying on with gratuitous killing after reaching Psycho.", "Continuar matando de graça depois de chegar no Psicopata.")],
+    ] } },
+    { h: T("One profile each", "Um perfil pra cada um") },
+    { p: T("The two profiles are separate. When Jason and Lucia are together, everything you do counts for both. When you are out with only one of them, it counts for that one alone, so one can be a Professional while the other is a Psycho.",
+           "Os dois perfis são separados. Quando Jason e Lucia estão juntos, tudo que você faz conta pros dois. Andando só com um, conta só pra ele, então dá pra um ser Profissional e o outro Psicopata.") },
+    { h: T("Staying Professional", "Como manter o Profissional") },
+    { p: T("In a robbery, two bonuses feed the Professional side: finishing it without killing anyone, and keeping the room under control, with nobody trying to grab your gun or stop the robbery. Threatening people during a robbery does not hurt your profile.",
+           "Num assalto, dois bônus puxam pro Profissional: **Não letal**, por terminar sem matar ninguém, e **Sob controle**, quando ninguém tenta tomar a sua arma nem impedir o assalto. Ameaçar as pessoas durante o assalto não mexe no perfil.") },
+    { p: T("Outside robberies the rule is simple: avoid violence unless you are under threat, and stay undetected when you commit a crime. Small good deeds, like tipping a bartender, giving change to someone on the street or petting a dog, also pull the profile up.",
+           "Fora dos assaltos a regra é simples: evitar violência, a não ser sob ameaça, e não ser percebido ao cometer um crime. Pequenas boas ações, como dar gorjeta no bar, dar um trocado na rua ou fazer carinho em cachorro, também puxam o perfil pra cima.") },
+    { h: T("Enemies are not civilians", "Inimigo não é civil") },
+    { p: T("Killing enemies never takes you past Hardened. In one test, clearing a whole gang hideout gave the bonuses for staying undetected and for lethal force, which count for Professional and Hardened, and nothing towards Violent or Psycho, because the targets were gang members and not police or civilians. Headshots are fine too, in open combat or in stealth.",
+           "Matar inimigo nunca te leva além do Hostil. Em um teste, limpar um esconderijo de gangue inteiro rendeu os bônus **Indetectável** e **Letal**, que contam pra Profissional e Hostil, e nada de Brutal ou Psicopata, porque os alvos eram membros de gangue e não policiais ou civis. Tiro na cabeça também não pesa, em combate aberto ou na furtividade.") },
+    { p: T("What tips you into Violent is killing someone after they are already down. In a [[random-events|random event]], knocking a man out cost nothing. Killing him on the ground brought up the Violent icon straight away.",
+           "O que joga você pro Brutal é matar alguém que já está caído. Em um [[random-events|evento aleatório]], nocautear um homem não custou nada. Matar ele no chão fez o ícone do Brutal aparecer na hora.") },
+    { h: T("Self-defence", "Legítima defesa") },
+    { p: T("Attacking or killing in self-defence does not count against you, and that goes for animals too. A guard dog that barks to give you away is treated as a threat, so shooting it is self-defence. Hurting an animal that poses no danger counts towards Psycho.",
+           "Atacar ou matar em legítima defesa não conta contra você, e isso vale pra animais. Um cão de guarda que late pra te entregar é tratado como ameaça, então atirar nele é legítima defesa. Ferir um animal que não oferece perigo conta pro Psicopata.") },
+    { h: T("What makes a Psycho", "O que faz um Psicopata") },
+    { p: T("Shooting people on the street for no reason, and carrying on hitting or shooting someone who is already dead. One detail: if you keep at it for long with your partner beside you, Jason or Lucia walks off and leaves you alone for a while.",
+           "Atirar em gente na rua sem motivo, e continuar batendo ou atirando em quem já morreu. Um detalhe: se você insiste nisso por muito tempo com o par do lado, Jason ou Lucia vai embora e te deixa só por um tempo.") },
+    { h: T("How the world reacts", "Como o mundo reage") },
+    { table: { head: [T("Profile", "Perfil"), T("Police", "Polícia"), T("Surrender", "Rendição")], rows: [
+      [T("Professional, Hardened, Violent", "Profissional, Hostil, Brutal"), T("Officers sometimes hold their fire.", "Às vezes os policiais evitam atirar."), T("Still possible", "Ainda dá")],
+      [T("Psycho, Irredeemable", "Psicopata, Irremediável"), T("Far more likely to use lethal force, above all after a reported crime.", "Usam força letal com muito mais facilidade, ainda mais depois de crime denunciado."), T("No longer offered", "Não existe mais")],
+    ] } },
+    { p: T("Getting a wanted level does not change the profile on its own. What counts is how you respond: running away, or killing the police. The profile also changes some of the dialogue between Jason and Lucia, how civilians deal with you and certain story events. See [[law|Police and services]].",
+           "Ganhar nível de procurado não muda o perfil sozinho. O que conta é como você reage: fugir, ou matar a polícia. O perfil também muda alguns diálogos entre Jason e Lucia, o jeito que os civis lidam com você e certos eventos da história. Veja [[law|Polícia e serviços]].") },
+    { p: T("Sources disagree on one point: gta.wiki lists surrender as already gone at Violent, while the player tests behind this page say it still works there.",
+           "As fontes divergem em um ponto: o gta.wiki diz que a rendição já some no Brutal, enquanto os testes de jogadora que embasam esta página dizem que ali ela ainda funciona.") },
+    { h: T("How fast it changes", "Quanto demora pra mudar") },
+    { p: T("Slowly. It takes several actions to move a level, and climbing back towards Professional takes the longest. What you do in [[missions|missions]] weighs more than what you do in the open world: finishing a mission with as few kills as possible is the quickest way up, and activities mostly help you hold the level.",
+           "Devagar. São várias ações pra mudar de nível, e voltar pro lado do Profissional é o que mais demora. O que você faz nas [[missions|missões]] pesa mais que no mundo aberto: terminar uma missão com o mínimo de mortes é o jeito mais rápido de subir, e as atividades ajudam mais a manter o nível.") },
+    { p: T("Irredeemable is the exception. The icon starts to crack as a warning, and once it breaks the profile stays there for the rest of that playthrough.",
+           "O Irremediável é a exceção. O ícone começa a rachar como aviso e, depois que quebra, o perfil fica ali pelo resto daquela jogatina.") },
+    { h: T("Trophy", "Troféu") },
+    { p: T("Every action that moves the profile, in either direction, counts for **Actions Speak Louder**, which asks for 500 of them. See the [[platinum|Platinum guide]].",
+           "Toda ação que mexe no perfil, pra qualquer lado, conta pro troféu **Actions Speak Louder**, que pede 500 delas. Veja o [[platinum|Guia da platina]].") },
+    { stub: [HELP, T("The bonus names on this page were translated from the Brazilian version of the game. If you play in English, you can help with the official ones.", "Faltam os nomes oficiais em inglês dos bônus. Se você joga em inglês, pode ajudar.")] },
+    { refs: [
+      ["X: thread by @ellaplush, 08/12/2026", "https://x.com/ellaplush/status/2130439710824603909"],
+      ["X: reply by @stickseasonr, 08/12/2026", "https://x.com/stickseasonr/status/2130405396388954458"],
+      ["gta.wiki: Criminal Profile", "https://gta.wiki/w/Criminal_Profile"],
+    ] },
   ] },
 
   { id: "music", title: T("Music and radio", "Música e rádio"), body: [
@@ -633,8 +706,8 @@ export const PAGES: Page[] = [
     { h: T("How they work", "Como funcionam") },
     { p: T("Most of them put a choice in your hands: help the person in front of you or take advantage of the situation. Some are a short conversation with a few possible answers. Others turn into a small mission with several steps and more than one ending.",
            "A maioria coloca uma escolha na sua mão: ajudar a pessoa na sua frente ou tirar proveito da situação. Alguns são uma conversa curta com algumas respostas possíveis. Outros viram uma pequena missão com várias etapas e mais de um final.") },
-    { p: T("What you do in them feeds each protagonist's criminal profile. See [[gameplay|Gameplay]].",
-           "O que você faz neles alimenta o perfil criminal de cada protagonista. Veja [[gameplay|Jogabilidade]].") },
+    { p: T("What you do in them feeds each protagonist's criminal profile. See [[criminal-profile|Criminal profile]].",
+           "O que você faz neles alimenta o perfil criminal de cada protagonista. Veja [[criminal-profile|Perfil criminal]].") },
     { stub: [HELP, T("Found a random event? Add where it happens and what the choices are.", "Achou um evento aleatório? Adicione onde ele acontece e quais são as escolhas.")] },
     { refs: [["gta.wiki: Random Events in GTA VI", "https://gta.wiki/w/Random_Events_in_GTA_VI"]] },
   ] },
@@ -1151,6 +1224,7 @@ export const PAGES: Page[] = [
       [T("Who do I play as?", "Com quem eu jogo?"), T("With [[lucia|Lucia Caminos]] and [[jason|Jason Duval]], a couple pulled into a conspiracy that crosses the state.", "Com [[lucia|Lucia Caminos]] e [[jason|Jason Duval]], um casal arrastado pra uma conspiração que atravessa o estado.")],
       [T("Where is it set?", "Onde se passa?"), T("In [[leonida|Leonida]], a state based on Florida, with [[vice-city|Vice City]] as its big city.", "Em [[leonida|Leonida]], um estado inspirado na Flórida, com [[vice-city|Vice City]] como a cidade grande.")],
       [T("How many stars does the wanted level have?", "Quantas estrelas tem o nível de procurado?"), T("Six. See [[gameplay|Gameplay]].", "Seis. Veja [[gameplay|Jogabilidade]].")],
+      [T("Does killing gang members turn me into a Psycho?", "Matar membro de gangue me deixa Psicopata?"), T("No. Enemies take you to Hardened at most. What pushes the profile further down is killing people who are already down, police and civilians. See [[criminal-profile|Criminal profile]].", "Não. Inimigo te leva no máximo ao Hostil. O que derruba o perfil além disso é matar quem já está caído, policial e civil. Veja [[criminal-profile|Perfil criminal]].")],
       [T("How many radio stations are there?", "Quantas rádios tem?"), T("24, two of them unlockable. See [[music|Music and radio]].", "24, duas delas desbloqueáveis. Veja [[music|Música e rádio]].")],
       [T("Does this wiki have spoilers?", "Este wiki tem spoiler?"), T("Character and place pages only cover what Rockstar showed before launch. The [[missions|mission]] pages list mission names, with a warning at the top, and do not tell the plot.", "As páginas de personagens e lugares cobrem só o que a Rockstar mostrou antes do lançamento. As páginas de [[missions|missões]] listam os nomes das missões, com aviso no topo, e não contam o enredo.")],
     ] },
@@ -1355,7 +1429,7 @@ export const PAGES: Page[] = [
 
 export const NAV: { h: Txt; ids: string[] }[] = [
   { h: T("Navigation", "Navegação"), ids: ["main", "map", "faq"] },
-  { h: T("The game", "O jogo"), ids: ["gameplay", "missions", "side-missions", "random-events", "collectibles", "completion", "platinum", "challenges", "activities", "robberies", "easter-eggs", "vehicles", "weapons", "clothing", "safehouses", "cheats", "music", "editions", "trailers", "reception", "history", "development"] },
+  { h: T("The game", "O jogo"), ids: ["gameplay", "criminal-profile", "missions", "side-missions", "random-events", "collectibles", "completion", "platinum", "challenges", "activities", "robberies", "easter-eggs", "vehicles", "weapons", "clothing", "safehouses", "cheats", "music", "editions", "trailers", "reception", "history", "development"] },
   { h: T("People", "Pessoas"), ids: ["characters", "all-characters", "lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "cast", "gangs", "law", "animals"] },
   { h: T("Places", "Lugares"), ids: ["leonida", "counties", "vice-city", "leonida-keys", "grassrivers", "port-gellhorn", "ambrosia", "mount-kalaga"] },
 ];

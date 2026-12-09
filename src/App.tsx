@@ -108,7 +108,7 @@ function Navbox() {
       <div className="h">Grand Theft Auto VI</div>
       {row(T("People", "Pessoas"), ["lucia", "jason", "cal", "boobie", "drequan", "real-dimez", "raul", "brian", "all-characters", "cast"])}
       {row(T("Places", "Lugares"), ["leonida", "counties", "vice-city", "leonida-keys", "grassrivers", "port-gellhorn", "ambrosia", "mount-kalaga", "map"])}
-      {row(T("Game", "Jogo"), ["gameplay", "music", "editions", "trailers", "reception", "history", "development", "faq"])}
+      {row(T("Game", "Jogo"), ["gameplay", "criminal-profile", "music", "editions", "trailers", "reception", "history", "development", "faq"])}
       {row(T("To do", "O que fazer"), ["missions", "side-missions", "random-events", "collectibles", "completion", "platinum", "challenges", "activities", "robberies", "easter-eggs", "vehicles", "weapons", "clothing", "safehouses", "cheats"])}
       {row(T("World", "Mundo"), ["gangs", "law", "animals", "counties"])}
     </div>
@@ -116,14 +116,14 @@ function Navbox() {
 }
 
 /* ---------------- small picture gallery ---------------- */
-function Gallery({ items }: { items: { img: string; cap: Txt }[] }) {
+function Gallery({ items }: { items: { img: string; cap: Txt; whole?: boolean }[] }) {
   const lang = useLang();
   const [open, setOpen] = useState<number | null>(null);
   return (
     <div className="gal">
       {items.map((it, i) => (
         <button type="button" key={it.img} onClick={() => setOpen(i)}>
-          <span className="cat-pic"><Photo src={wikiFile(it.img, 480)} alt2={wikiFile(it.img)} fallback="" alt={tr(it.cap, lang)} /></span>
+          <span className={it.whole ? "cat-pic whole" : "cat-pic"}><Photo src={wikiFile(it.img, 480)} alt2={wikiFile(it.img)} fallback="" alt={tr(it.cap, lang)} /></span>
           <span className="cat-sub">{tr(it.cap, lang)}</span>
         </button>
       ))}
